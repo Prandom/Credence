@@ -1,0 +1,149 @@
+{
+  "2026-06-24": {
+    "date": "2026-06-24",
+    "round1": {
+      "type": "estimation",
+      "question": "How many seconds are in a single day?",
+      "answer": 86400,
+      "explanation": "There are 24 hours * 60 minutes * 60 seconds = 86,400 seconds in a day."
+    },
+    "round2": {
+      "type": "estimation",
+      "question": "How many characters is the maximum limit for a single standard SMS message?",
+      "answer": 160,
+      "explanation": "Standard SMS messaging limits individual text messages to 160 characters."
+    },
+    "round3": {
+      "type": "proof_or_bluff",
+      "question": "Every prime number greater than 3 can be written in the form 6n + 1 or 6n - 1 for some integer n.",
+      "answer": true,
+      "explanation": "Any integer can be written as 6n + r where r is -2, -1, 0, 1, 2, or 3. Since primes > 3 cannot be divisible by 2 or 3, r must be -1 or 1."
+    }
+  },
+  "2026-06-25": {
+    "date": "2026-06-25",
+    "round1": {
+      "type": "estimation",
+      "question": "How many total squares of any size (1x1, 2x2, up to 8x8) are on a standard chessboard?",
+      "answer": 204,
+      "explanation": "The sum is 1² + 2² + 3² + 4² + 5² + 6² + 7² + 8² = 204 squares total."
+    },
+    "round2": {
+      "type": "estimation",
+      "question": "What is the official distance of a standard marathon race in meters?",
+      "answer": 42195,
+      "explanation": "The standard marathon distance is 42.195 kilometers, which equals 42,195 meters."
+    },
+    "round3": {
+      "type": "proof_or_bluff",
+      "question": "A number is divisible by 11 if and only if the alternating sum of its digits is divisible by 11.",
+      "answer": true,
+      "explanation": "This is a classic divisibility rule. For example, 121: 1 - 2 + 1 = 0, which is divisible by 11."
+    }
+  },
+  "2026-06-26": {
+    "date": "2026-06-26",
+    "round1": {
+      "type": "estimation",
+      "question": "How many prime numbers are there under 1,000?",
+      "answer": 168,
+      "explanation": "There are exactly 168 prime numbers between 1 and 1,000, starting with 2 and ending with 997."
+    },
+    "round2": {
+      "type": "estimation",
+      "question": "A standard deck is shuffled. What are the odds (as 1 in X) of being dealt a royal flush in a 5-card hand?",
+      "answer": 649740,
+      "explanation": "There are 4 royal flushes out of 2,598,960 possible hands. 2,598,960 / 4 = 649,740."
+    },
+    "round3": {
+      "type": "proof_or_bluff",
+      "question": "The product of any 4 consecutive integers is always divisible by 24.",
+      "answer": true,
+      "explanation": "Among any 4 consecutive integers, one is divisible by 4, one is even and divisible by 2, and at least one is divisible by 3. 4 * 2 * 3 = 24."
+    }
+  },
+  "2026-06-27": {
+    "date": "2026-06-27",
+    "round1": {
+      "type": "estimation",
+      "question": "What is the sum of all integers from 1 to 100?",
+      "answer": 5050,
+      "explanation": "Using the arithmetic series sum formula: n(n + 1)/2 = 100 * 101 / 2 = 5,050."
+    },
+    "round2": {
+      "type": "estimation",
+      "question": "How many total keys (both white and black) are there on a standard full-size piano?",
+      "answer": 88,
+      "explanation": "A standard piano keyboard has 88 keys: 52 white keys and 36 black keys."
+    },
+    "round3": {
+      "type": "proof_or_bluff",
+      "question": "The sum of any two prime numbers is always an even number.",
+      "answer": false,
+      "explanation": "Counterexample: 2 and 3 are prime, but 2 + 3 = 5, which is an odd number."
+    }
+  },
+  "2026-06-28": {
+    "date": "2026-06-28",
+    "round1": {
+      "type": "estimation",
+      "question": "How many vertices does a regular icosahedron (a 3D shape with 20 triangular faces) have?",
+      "answer": 12,
+      "explanation": "A regular icosahedron has 20 faces, 30 edges, and exactly 12 vertices."
+    },
+    "round2": {
+      "type": "estimation",
+      "question": "How many standard time zones are officially established in the world?",
+      "answer": 24,
+      "explanation": "The world is divided longitudinally into 24 standard time zones, each representing 15 degrees of longitude."
+    },
+    "round3": {
+      "type": "proof_or_bluff",
+      "question": "The square of any odd integer always leaves a remainder of 1 when divided by 8.",
+      "answer": true,
+      "explanation": "An odd integer is 2k+1. Its square is 4k(k+1) + 1. Since either k or k+1 must be even, 4k(k+1) is divisible by 8, leaving a remainder of 1."
+    }
+  },
+  "2026-06-29": {
+    "date": "2026-06-29",
+    "round1": {
+      "type": "estimation",
+      "question": "How many total possible starting moves are available to White in a standard game of chess?",
+      "answer": 20,
+      "explanation": "White has 16 possible pawn moves (each of the 8 pawns can move 1 or 2 squares) and 4 possible knight moves."
+    },
+    "round2": {
+      "type": "estimation",
+      "question": "What is the total number of dots on a standard double-six domino set?",
+      "answer": 168,
+      "explanation": "A double-six set has 28 tiles. The sum of dots on all tiles is 168."
+    },
+    "round3": {
+      "type": "proof_or_bluff",
+      "question": "The derivative of any even differentiable function is an odd function.",
+      "answer": true,
+      "explanation": "For an even function f(-x) = f(x). Taking derivatives gives -f'(-x) = f'(x) -> f'(-x) = -f'(x), which is the definition of an odd function."
+    }
+  },
+  "2026-06-30": {
+    "date": "2026-06-30",
+    "round1": {
+      "type": "estimation",
+      "question": "How many degrees are in the sum of the interior angles of a regular hexagon?",
+      "answer": 720,
+      "explanation": "The formula is (n - 2) * 180. For a hexagon (n=6), (6 - 2) * 180 = 4 * 180 = 720 degrees."
+    },
+    "round2": {
+      "type": "estimation",
+      "question": "How many digits are in the value of 2^20?",
+      "answer": 7,
+      "explanation": "2^20 = 1,048,576 which has exactly 7 digits."
+    },
+    "round3": {
+      "type": "proof_or_bluff",
+      "question": "For any two positive real numbers a and b, the arithmetic mean is always strictly greater than the geometric mean.",
+      "answer": false,
+      "explanation": "By AM-GM inequality, the arithmetic mean is greater than or equal to the geometric mean. If a = b, they are equal, so it is not *strictly* greater."
+    }
+  }
+}
