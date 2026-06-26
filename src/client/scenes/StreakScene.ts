@@ -67,7 +67,7 @@ export class StreakScene extends Scene {
     // Spawn rate adjusts with streak strength
     const quantity = Math.max(1, Math.min(6, Math.floor(streakVal / 3)));
     
-    const fireEmitter = this.add.particles(width / 2, height / 2 + 40, 'fire_particle', {
+    this.add.particles(width / 2, height / 2 + 40, 'fire_particle', {
       speedY: { min: -150, max: -50 },
       speedX: { min: -30, max: 30 },
       scale: { start: 1.5, end: 0 },
@@ -78,7 +78,7 @@ export class StreakScene extends Scene {
       frequency: 40
     });
 
-    const emberEmitter = this.add.particles(width / 2, height / 2 + 30, 'ember_particle', {
+    this.add.particles(width / 2, height / 2 + 30, 'ember_particle', {
       speedY: { min: -250, max: -100 },
       speedX: { min: -60, max: 60 },
       scale: { start: 1.2, end: 0 },

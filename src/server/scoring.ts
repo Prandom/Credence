@@ -76,12 +76,9 @@ export function updateCalibrationStats(
   const confidence = stars * 0.2;
   
   // Accuracy A_i (scale to 0.0 -> 1.0)
-  let accuracyVal = 0;
-  if (roundType === 'estimation') {
-    accuracyVal = (accuracyOrCorrect as number) / 100;
-  } else {
-    accuracyVal = (accuracyOrCorrect as boolean) ? 1.0 : 0.0;
-  }
+  const accuracyVal = roundType === 'estimation'
+    ? (accuracyOrCorrect as number) / 100
+    : ((accuracyOrCorrect as boolean) ? 1.0 : 0.0);
   
   const diff = confidence - accuracyVal;
   const absDiff = Math.abs(diff);

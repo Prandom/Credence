@@ -108,7 +108,7 @@ export class SplitBarScene extends Scene {
 
     // Correct indicator label
     const winnerX = isActualTrue ? barX + (barWidth * truePct) / 2 : centerDivider + (barWidth * (1 - truePct)) / 2;
-    const correctGlow = this.add.circle(winnerX, barY + barHeight / 2, 40, isActualTrue ? 0x00ff88 : 0xff3366, 0.4);
+    const correctGlow = this.add.circle(winnerX, barY + 50 / 2, 40, isActualTrue ? 0x00ff88 : 0xff3366, 0.4);
     correctGlow.setScale(0);
 
     this.tweens.add({
@@ -151,7 +151,7 @@ export class SplitBarScene extends Scene {
         crack.moveTo(crackX + crackWidth / 2, barY);
         crack.lineTo(crackX + crackWidth / 2 + (Math.random() * 20 - 10), barY + 15);
         crack.lineTo(crackX + crackWidth / 2 + (Math.random() * 20 - 10), barY + 30);
-        crack.lineTo(crackX + crackWidth / 2 + (Math.random() * 20 - 10), barY + barHeight);
+        crack.lineTo(crackX + crackWidth / 2 + (Math.random() * 20 - 10), barY + 50);
         crack.strokePath();
         
         this.tweens.add({

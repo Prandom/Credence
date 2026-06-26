@@ -73,7 +73,7 @@ export class BellCurveScene extends Scene {
     }
     
     // Label for Actual Answer
-    const actualLabel = this.add.text(actualX, graphBottom - graphHeight - 45, `Actual: ${this.dataReceived.actual}`, {
+    this.add.text(actualX, graphBottom - graphHeight - 45, `Actual: ${this.dataReceived.actual}`, {
       fontFamily: 'Courier, Monaco, monospace',
       fontSize: '16px',
       color: '#ff3366',

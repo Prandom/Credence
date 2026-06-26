@@ -23,20 +23,34 @@ import type {
   ContributedQuestion
 } from '../../shared/api';
 
-const puzzles = puzzlesData as Record<string, any>;
+type FullQuestion = {
+  type: 'estimation' | 'proof_or_bluff';
+  question: string;
+  answer: number | boolean;
+  explanation: string;
+};
+
+type FullPuzzle = {
+  date: string;
+  round1: FullQuestion;
+  round2: FullQuestion;
+  round3: FullQuestion;
+};
+
+const puzzles = puzzlesData as Record<string, FullPuzzle>;
 
 export const api = new Hono();
 
 // Helper to get the current date in YYYY-MM-DD format (UTC)
 function getTodayDateStr(): string {
-  return new Date().toISOString().split('T')[0];
+  return new Date().toISOString().split('T')[0] ?? '';
 }
 
 // Helper to get yesterday's date in YYYY-MM-DD format (UTC)
 function getYesterdayDateStr(): string {
   const d = new Date();
   d.setDate(d.getDate() - 1);
-  return d.toISOString().split('T')[0];
+  return d.toISOString().split('T')[0] ?? '';
 }
 
 // Helper to fetch user profile or create a default one
@@ -79,7 +93,8 @@ function getTodayPuzzle(dateStr: string): DailyPuzzle {
   if (!puzzle) {
     // Fallback to the first puzzle in puzzles.json if today is not pre-authored
     const keys = Object.keys(puzzles);
-    puzzle = puzzles[keys[0]];
+    const fallbackKey = keys[0] ?? '';
+    puzzle = puzzles[fallbackKey];
   }
   
   return {
@@ -91,11 +106,12 @@ function getTodayPuzzle(dateStr: string): DailyPuzzle {
 }
 
 // Get the actual answers for today's puzzle (server-only verification)
-function getTodayPuzzleFull(dateStr: string): any {
+function getTodayPuzzleFull(dateStr: string): FullPuzzle {
   let puzzle = puzzles[dateStr];
   if (!puzzle) {
     const keys = Object.keys(puzzles);
-    puzzle = puzzles[keys[0]];
+    const fallbackKey = keys[0] ?? '';
+    puzzle = puzzles[fallbackKey];
   }
   return puzzle;
 }
@@ -200,7 +216,7 @@ api.post('/finish-game', async (c) => {
   let currentAbsDiffSum = profileData.totalAbsDiffSum ? parseFloat(profileData.totalAbsDiffSum) : 0;
   let currentDiffSum = profileData.totalDiffSum ? parseFloat(profileData.totalDiffSum) : 0;
   let streak = profileData.streak ? parseInt(profileData.streak) : 0;
-  let lastPlayedDate = profileData.lastPlayedDate || null;
+  const lastPlayedDate = profileData.lastPlayedDate || null;
 
   // Calculate new streak
   if (lastPlayedDate === yesterday) {
@@ -214,8 +230,8 @@ api.post('/finish-game', async (c) => {
 
   // Update rolling stats across all 3 rounds
   for (let i = 0; i < 3; i++) {
-    const stars = body.stars[i];
-    const accuracyOrCorrect = body.accuracies[i];
+    const stars = body.stars[i] ?? 3;
+    const accuracyOrCorrect = body.accuracies[i] ?? 0;
     const roundType: 'estimation' | 'proof_or_bluff' = i < 2 ? 'estimation' : 'proof_or_bluff';
 
     const result = updateCalibrationStats(
@@ -296,7 +312,7 @@ api.get('/results', async (c) => {
     // Let's use by: 'score' to get all guess scores
     let range: { member: string; score: number }[] = [];
     try {
-      range = (await redis.zRange(key, '-inf', '+inf', { by: 'score' })) as any[];
+      range = (await redis.zRange(key, '-inf', '+inf', { by: 'score' })) as { member: string; score: number }[];
     } catch (e) {
       console.error(`zRange failed for ${key}:`, e);
     }
@@ -308,7 +324,9 @@ api.get('/results', async (c) => {
     try {
       const score = await redis.zScore(key, username);
       if (score !== undefined) userGuess = score;
-    } catch (e) {}
+    } catch (e) {
+      /* Ignore user score lookup error */
+    }
 
     // Compute percentile
     let percentile = 50; // Default
@@ -338,7 +356,7 @@ api.get('/results', async (c) => {
     const calcConfidenceAvg = (votes: Record<string, string>): number => {
       const keys = Object.keys(votes);
       if (keys.length === 0) return 0;
-      const sum = keys.reduce((acc, k) => acc + (parseInt(votes[k]) || 0), 0);
+      const sum = keys.reduce((acc, k) => acc + (parseInt(votes[k] ?? '') || 0), 0);
       return parseFloat((sum / keys.length).toFixed(2));
     };
 
@@ -382,7 +400,7 @@ api.get('/leaderboard', async (c) => {
   let range: { member: string; score: number }[] = [];
   try {
     // Get top 20 players. In Devvit, members are returned in sorted objects if using by: 'score'
-    range = (await redis.zRange(key, '-inf', '+inf', { by: 'score' })) as any[];
+    range = (await redis.zRange(key, '-inf', '+inf', { by: 'score' })) as { member: string; score: number }[];
   } catch (e) {
     console.error(`zRange failed for leaderboard:`, e);
   }
@@ -451,7 +469,7 @@ api.get('/contribute/list', async (c) => {
 
   for (const qId of Object.keys(list)) {
     try {
-      const q: ContributedQuestion = JSON.parse(list[qId]);
+      const q: ContributedQuestion = JSON.parse(list[qId] ?? '{}');
       
       // Fetch user's vote
       let userVoted: 'up' | 'down' | null = null;
@@ -462,10 +480,12 @@ api.get('/contribute/list', async (c) => {
       }
 
       // Calculate total votes
-      let votesRange: any[] = [];
+      let votesRange: { member: string; score: number }[] = [];
       try {
-        votesRange = (await redis.zRange(`submissions:votes:${qId}`, '-inf', '+inf', { by: 'score' })) as any[];
-      } catch (e) {}
+        votesRange = (await redis.zRange(`submissions:votes:${qId}`, '-inf', '+inf', { by: 'score' })) as { member: string; score: number }[];
+      } catch (e) {
+        /* Ignore submissions votes zRange error */
+      }
       
       const totalVotes = votesRange.reduce((acc, v) => acc + (v.score || 0), 0);
 
@@ -474,7 +494,9 @@ api.get('/contribute/list', async (c) => {
         votes: totalVotes,
         userVoted
       });
-    } catch (e) {}
+    } catch (e) {
+      /* Ignore parse error */
+    }
   }
 
   // Sort by highest votes first

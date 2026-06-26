@@ -3,14 +3,307 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="game.css" />
-    <title>Phaser - Template</title>
+    <title>mathGauge - Daily Calibration</title>
   </head>
 
   <body>
     <div id="app">
-      <div id="game-container"></div>
+      <!-- Navbar / Top HUD -->
+      <header id="navbar">
+        <div class="nav-brand">
+          <span class="logo-emoji">🧠</span>
+          <span class="brand-title">mathGauge</span>
+        </div>
+        <div class="nav-profile-summary">
+          <div class="profile-stat" id="nav-streak-container">
+            <span class="stat-icon">🔥</span>
+            <span class="stat-val" id="nav-streak-val">0</span>
+          </div>
+          <div class="profile-stat" id="nav-score-container">
+            <span class="stat-icon">🎯</span>
+            <span class="stat-val" id="nav-calibration-val">--%</span>
+          </div>
+          <div class="profile-stat" id="nav-tier-container">
+            <span class="stat-badge" id="nav-tier-badge">🟤</span>
+            <span class="stat-val" id="nav-tier-val">Loading</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- 1. Start Screen -->
+        <section id="start-screen" class="screen-panel">
+          <div class="hero-section">
+            <h1 class="hero-title">How well do you know what you know?</h1>
+            <p class="hero-subtitle">
+              Welcome to <span class="highlight-text">mathGauge</span>, the daily competitive math intuition test. 
+              Answer questions and rate your confidence. Know when you're right to maximize points; know when you're guessing to protect them!
+            </p>
+          </div>
+
+          <div class="card start-card">
+            <h2 class="card-title">Daily Test: <span id="start-date-str">--</span></h2>
+            <div class="rules-preview">
+              <div class="rule-item">
+                <span class="rule-num">1</span>
+                <div>
+                  <h3>2 Estimation Rounds</h3>
+                  <p>Provide a numeric guess. Points scale based on log-distance accuracy.</p>
+                </div>
+              </div>
+              <div class="rule-item">
+                <span class="rule-num">2</span>
+                <div>
+                  <h3>1 Proof or Bluff Round</h3>
+                  <p>Decide whether a mathematical statement is True or False.</p>
+                </div>
+              </div>
+              <div class="rule-item">
+                <span class="rule-num">3</span>
+                <div>
+                  <h3>Set Confidence Stars</h3>
+                  <p>Bet ⭐ to ⭐⭐⭐⭐⭐. Wrong/Far Off guesses penalize your score based on your bet!</p>
+                </div>
+              </div>
+            </div>
+            
+            <button id="start-quiz-btn" class="btn btn-primary btn-large">Begin Calibration</button>
+          </div>
+        </section>
+
+        <!-- 2. Already Played Screen -->
+        <section id="played-screen" class="screen-panel hidden">
+          <div class="card status-card">
+            <span class="large-icon">✅</span>
+            <h2>Already Calibrated Today</h2>
+            <p>You have completed today's mathGauge. Check out your score summary and the global leaderboard below!</p>
+            <button id="view-results-btn" class="btn btn-primary">Go to Results</button>
+          </div>
+        </section>
+
+        <!-- 3. Active Round Screen -->
+        <section id="round-screen" class="screen-panel hidden">
+          <div class="round-header">
+            <div class="round-badge" id="round-indicator">Round 1 of 3</div>
+            <div class="timer-display">
+              <span class="timer-text">Timer:</span>
+              <div class="timer-bar-container">
+                <div id="timer-bar" style="width: 100%;"></div>
+              </div>
+              <span id="timer-countdown" class="timer-sec">30s</span>
+            </div>
+          </div>
+
+          <div class="card question-card">
+            <p id="question-text" class="question-body">
+              How many prime numbers are there under 1,000?
+            </p>
+
+            <form id="game-form" onsubmit="return false;">
+              <!-- Estimation Input Mode -->
+              <div id="estimation-input-container" class="input-mode-container">
+                <label for="guess-input" class="input-label">Your Estimate:</label>
+                <input 
+                  type="number" 
+                  step="any" 
+                  id="guess-input" 
+                  class="text-input" 
+                  placeholder="Type your number estimate..." 
+                  autocomplete="off"
+                />
+                <p id="input-validation-msg" class="validation-msg hidden">Please enter a valid number</p>
+              </div>
+
+              <!-- Binary Input Mode -->
+              <div id="binary-input-container" class="input-mode-container hidden">
+                <span class="input-label">Select Truth Value:</span>
+                <div class="binary-btn-group">
+                  <button type="button" id="binary-true-btn" class="binary-btn btn-true">
+                    <span class="btn-icon">✔️</span> TRUE
+                  </button>
+                  <button type="button" id="binary-false-btn" class="binary-btn btn-false">
+                    <span class="btn-icon">❌</span> FALSE
+                  </button>
+                </div>
+              </div>
+
+              <!-- Confidence Stars Slider -->
+              <div class="confidence-selector">
+                <span class="input-label">How confident are you in this answer?</span>
+                <div class="stars-row" id="stars-row">
+                  <button type="button" class="star-btn" data-star="1">★</button>
+                  <button type="button" class="star-btn" data-star="2">★</button>
+                  <button type="button" class="star-btn" data-star="3">★</button>
+                  <button type="button" class="star-btn" data-star="4">★</button>
+                  <button type="button" class="star-btn" data-star="5">★</button>
+                </div>
+                <div class="confidence-rating-label" id="confidence-rating-lbl">3 Stars (Normal)</div>
+              </div>
+
+              <button type="submit" id="submit-answer-btn" class="btn btn-action btn-large">
+                Confirm & Submit Answer
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- 4. Phaser Reveal Animation Container -->
+        <section id="reveal-screen" class="screen-panel hidden">
+          <div class="reveal-header">
+            <h2 id="reveal-title">Revealing Round...</h2>
+            <p class="reveal-subtitle">Fetching community distribution data</p>
+          </div>
+          
+          <!-- Phaser Canvas mounts inside here -->
+          <div id="game-container"></div>
+          
+          <div class="reveal-overlay-hud">
+            <button id="reveal-continue-btn" class="btn btn-primary btn-large hidden">
+              Continue to Next Round
+            </button>
+          </div>
+        </section>
+
+        <!-- 5. Results & Stats Screen -->
+        <section id="results-screen" class="screen-panel hidden">
+          <div class="results-layout">
+            
+            <!-- Left Side: Profile Stats & Share Card -->
+            <div class="results-left">
+              <div class="card scores-summary-card">
+                <h2>Quiz Summary</h2>
+                <div class="final-score-display">
+                  <span class="total-score-lbl">TOTAL SCORE</span>
+                  <span class="total-score-val" id="final-total-score">+0</span>
+                </div>
+                <div class="scores-list" id="final-scores-list">
+                  <!-- Generated dynamically in game.ts -->
+                </div>
+              </div>
+
+              <div class="card profile-card">
+                <h2>Calibration Profile</h2>
+                <p class="profile-desc">Updated based on your historical answers.</p>
+                <div class="profile-stats-grid">
+                  <div class="stat-card">
+                    <span class="stat-label">Calibration Score</span>
+                    <span class="stat-number" id="profile-cal-score">--%</span>
+                    <span class="stat-sub" id="profile-cal-tier">Novice</span>
+                  </div>
+                  <div class="stat-card">
+                    <span class="stat-label">Overconfidence</span>
+                    <span class="stat-number" id="profile-oci-score">0</span>
+                    <span class="stat-sub" id="profile-oci-label">Calibrated</span>
+                  </div>
+                </div>
+                <div class="tier-progress-container">
+                  <div class="tier-header">
+                    <span>Badge Tier: <strong id="profile-tier-name">Calibrated</strong></span>
+                    <span id="profile-tier-badge-large" class="badge-large">🟡</span>
+                  </div>
+                  <p class="profile-footer-tip" id="profile-personality-tip">
+                    Your confidence matches your knowledge base well.
+                  </p>
+                </div>
+              </div>
+
+              <div class="card share-card">
+                <h2>Share Result</h2>
+                <p>Paste your mathGauge score card in the comments to challenge other players!</p>
+                <textarea id="share-card-text" class="share-textarea" readonly></textarea>
+                <button id="copy-share-btn" class="btn btn-secondary">Copy Score Card</button>
+              </div>
+            </div>
+
+            <!-- Right Side: Tabs (Leaderboard vs. User Submissions) -->
+            <div class="results-right">
+              <div class="tabs-header">
+                <button class="tab-btn active" data-tab="leaderboard-tab">🏆 Leaderboard</button>
+                <button class="tab-btn" data-tab="contribute-tab">💡 Contributions</button>
+              </div>
+
+              <!-- Leaderboard Tab Content -->
+              <div id="leaderboard-tab" class="tab-content">
+                <div class="card tab-card">
+                  <h2 class="card-title">Today's Leaderboard</h2>
+                  <div class="leaderboard-container">
+                    <table class="leaderboard-table">
+                      <thead>
+                        <tr>
+                          <th style="width: 60px;">Rank</th>
+                          <th>Username</th>
+                          <th style="text-align: right;">Score</th>
+                        </tr>
+                      </thead>
+                      <tbody id="leaderboard-body">
+                        <!-- Loaded dynamically -->
+                        <tr>
+                          <td colspan="3" class="table-loading">Loading leaderboard...</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="user-rank-footer" id="user-rank-footer">
+                    Your Rank today: <strong id="user-rank-val">Not Ranked</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Contribute Tab Content -->
+              <div id="contribute-tab" class="tab-content hidden">
+                <div class="card tab-card">
+                  <h2>Contribute a Math Question</h2>
+                  <p class="card-subtitle">Submit a puzzle. If approved, players can vote on it to go live!</p>
+                  
+                  <form id="contribute-form" onsubmit="return false;">
+                    <div class="form-group">
+                      <label for="contrib-question" class="input-label">Question Text:</label>
+                      <textarea id="contrib-question" class="form-textarea" placeholder="e.g. How many degrees are in a regular hexagon?" required></textarea>
+                    </div>
+
+                    <div class="form-row">
+                      <div class="form-group">
+                        <label for="contrib-type" class="input-label">Question Type:</label>
+                        <select id="contrib-type" class="form-select">
+                          <option value="estimation">Estimation (Numeric answer)</option>
+                          <option value="proof_or_bluff">Proof or Bluff (True/False)</option>
+                        </select>
+                      </div>
+                      <div class="form-group">
+                        <label for="contrib-answer" class="input-label">Answer:</label>
+                        <input type="text" id="contrib-answer" class="text-input text-input-short" placeholder="e.g. 720 or true" required />
+                      </div>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="contrib-explanation" class="input-label">Explanation / Solution Proof:</label>
+                      <textarea id="contrib-explanation" class="form-textarea form-textarea-short" placeholder="Provide mathematical justification..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Submit Question</button>
+                  </form>
+                </div>
+
+                <div class="card tab-card mt-20">
+                  <h2>Community Submissions</h2>
+                  <p class="card-subtitle">Upvote submissions you'd love to see as future Daily Puzzles!</p>
+                  <div class="submissions-list" id="submissions-list">
+                    <!-- Loaded dynamically -->
+                    <div class="list-loading">Loading community contributions...</div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+      </main>
     </div>
+    
     <script type="module" src="game.ts"></script>
   </body>
 </html>
