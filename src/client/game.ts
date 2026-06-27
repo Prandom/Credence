@@ -246,6 +246,17 @@ async function loadGameInit() {
     }
     
     if (hasPlayedToday) {
+      if (initData.todayResults) {
+        initData.todayResults.scores.forEach((s, idx) => { if (idx < 3) roundScores[idx] = s; });
+        initData.todayResults.stars.forEach((s, idx) => { if (idx < 3) roundStars[idx] = s; });
+        initData.todayResults.accuracies.forEach((a, idx) => {
+          if (idx === 2) {
+            roundAccuracies[idx] = a === true || a === 'true' || a === 1;
+          } else if (idx < 2) {
+            roundAccuracies[idx] = Number(a);
+          }
+        });
+      }
       showScreen(playedScreen);
     } else {
       showScreen(startScreen);
@@ -526,7 +537,6 @@ function renderResultsPage(totalScore: number, profile: UserProfile) {
 🎯 R1 Estimation: ${round1Acc}% accuracy (⭐${roundStars[0]})
 🎯 R2 Estimation: ${round2Acc}% accuracy (⭐${roundStars[1]})
 ⚖️ R3 Proof or Bluff: ${round3Status} (⭐${roundStars[2]})
-
 📈 Calibration Score: ${profile.calibrationScore}% (${profile.tier} ${profile.badge})
 ⚖️ Overconfidence Index: ${profile.oci >= 0 ? '+' : ''}${profile.oci} (${ociText})
 🔥 Streak: ${profile.streak} days
@@ -767,18 +777,12 @@ startQuizBtn.addEventListener('click', (e) => {
   void beginQuiz();
 });
 
-viewResultsBtn.addEventListener('click', async (e) => {
+viewResultsBtn.addEventListener('click', (e) => {
   e.preventDefault();
   showScreen(resultsScreen);
-  // Fetch results and profile
-  try {
-    const res = await fetch('/api/init');
-    if (res.ok) {
-      const data = await res.json() as InitResponse;
-      renderResultsPage(0, data.profile); // score = 0 as fallback or historical
-    }
-  } catch (err) {
-    console.error(err);
+  if (profileData) {
+    const totalScore = roundScores.reduce((sum, s) => sum + s, 0);
+    renderResultsPage(totalScore, profileData);
   }
 });
 

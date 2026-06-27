@@ -2,12 +2,24 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
-    Arial, sans-serif;
-  color: #000000;
 }
 
-.app {
+:root {
+  --bg-color: #080c14;
+  --bg-card: rgba(17, 24, 39, 0.6);
+  --border-color: rgba(255, 255, 255, 0.08);
+  --text-primary: #ffffff;
+  --text-secondary: #94a3b8;
+  --color-primary: #00f0ff;
+  --color-success: #00ff88;
+  --color-amber: #ffb700;
+  --shadow-primary: 0 0 15px rgba(0, 240, 255, 0.25);
+}
+
+body.app {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-primary);
   display: flex;
   position: relative;
   flex-direction: column;
@@ -15,72 +27,143 @@
   align-items: center;
   height: 100vh;
   margin: 0;
-  gap: 16px;
-}
-
-.snoo {
-  object-fit: contain;
-  width: 50%;
-  max-width: 250px;
-  margin: 0 auto;
+  gap: 24px;
+  overflow: hidden;
+  padding: 20px;
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(0, 240, 255, 0.05) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(255, 51, 102, 0.05) 0px, transparent 50%);
 }
 
 .content {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 16px;
+  max-width: 420px;
+  text-align: center;
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
   gap: 8px;
 }
 
+.logo-emoji {
+  font-size: 32px;
+  filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.6));
+}
+
+.brand-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #00f0ff 0%, #00ff88 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
 .title {
-  font-size: 1.5em;
-  font-weight: bold;
-  text-align: center;
+  font-family: 'Outfit', sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 .description {
-  font-size: 1em;
-  text-align: center;
-  color: #5c6c74;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-secondary);
 }
 
-.code {
-  background-color: #e5ebee;
-  padding: 2px 4px;
-  border-radius: 4px;
+/* HUD / Stats box styling */
+.hud-box {
+  display: flex;
+  gap: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  padding: 8px 16px;
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
+  margin-top: 10px;
 }
 
-.start-button {
-  background-color: #d93900;
-  color: #ffffff;
+.hud-item {
   display: flex;
   align-items: center;
-  justify-content: center;
-  line-height: 1;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.streak-stat {
+  color: var(--color-amber);
+}
+
+.calibration-stat {
+  color: var(--color-primary);
+}
+
+.divider-hud {
+  color: var(--border-color);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Start Button styling */
+.start-button {
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(135deg, #00f0ff 0%, #00bcff 100%);
+  color: #040810;
+  font-weight: 700;
   border: none;
-  padding: 6px 16px;
-  height: 28px;
-  font-size: 1.1em;
-  border-radius: 12px;
+  padding: 12px 32px;
+  font-size: 16px;
+  border-radius: 10px;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  box-shadow: var(--shadow-primary);
+  transition: all 0.2s ease;
+}
+
+.start-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+}
+
+.start-button:active {
+  transform: translateY(1px);
+}
+
+.helper-text {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  margin-top: 8px;
 }
 
 .footer {
   position: absolute;
-  bottom: 16px;
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: 20px;
   display: flex;
   gap: 12px;
-  font-size: 0.8em;
-  color: #666666;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 500;
 }
 
 .docs-link {
   cursor: pointer;
+  transition: color 0.2s;
+}
+
+.docs-link:hover {
+  color: var(--color-primary);
 }
 
 .divider {
-  color: rgba(0, 0, 0, 0.1);
+  color: rgba(255, 255, 255, 0.1);
 }

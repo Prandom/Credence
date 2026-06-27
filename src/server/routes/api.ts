@@ -129,10 +129,28 @@ api.get('/init', async (c) => {
   const hasPlayed = (await redis.get(`played:${today}:${userId}`)) === 'true';
   const profile = await getUserProfile(userId, username);
 
+  let todayResults: TodayResults | null = null;
+  if (hasPlayed) {
+    const resultsData = await redis.hGetAll(`user:today-results:${today}:${userId}`);
+    if (resultsData && Object.keys(resultsData).length > 0) {
+      try {
+        todayResults = {
+          scores: JSON.parse(resultsData.scores) as number[],
+          stars: JSON.parse(resultsData.stars) as number[],
+          accuracies: JSON.parse(resultsData.accuracies) as (number | boolean)[],
+          totalScore: parseInt(resultsData.totalScore || '0')
+        };
+      } catch (err) {
+        console.error('Error parsing todayResults from Redis:', err);
+      }
+    }
+  }
+
   return c.json<InitResponse>({
     username,
     hasPlayedToday: hasPlayed,
-    profile
+    profile,
+    todayResults
   });
 });
 
@@ -265,11 +283,20 @@ api.post('/finish-game', async (c) => {
 
   await redis.hSet(profileKey, updatedProfileData);
   
-  const totalScore = body.scores[0] + body.scores[1] + body.scores[2];
+  const totalScore = body.scores.reduce((sum, s) => sum + s, 0);
 
   // Save score to daily leaderboard
   const leaderboardKey = `leaderboard:${today}`;
   await redis.zAdd(leaderboardKey, { member: username, score: totalScore });
+
+  // Save today's individual round scores/stars/accuracies
+  const todayResultsKey = `user:today-results:${today}:${userId}`;
+  await redis.hSet(todayResultsKey, {
+    scores: JSON.stringify(body.scores),
+    stars: JSON.stringify(body.stars),
+    accuracies: JSON.stringify(body.accuracies),
+    totalScore: totalScore.toString()
+  });
 
   // Mark played
   await redis.set(`played:${today}:${userId}`, 'true');

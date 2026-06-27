@@ -24,7 +24,7 @@
     "items": [
       {
         "label": "Create a new post",
-        "description": "Calibrate - Daily Math Intuition Game",
+        "description": "mathGauge - Daily Math Intuition Game",
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/post-create"

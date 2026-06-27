@@ -1,31 +1,52 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" type="text/css" href="splash.css" />
     <meta charset="UTF-8" />
     <meta
       name="viewport"
       content="initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, width=device-width, height=device-height, user-scalable=0"
     />
-    <title>devvit</title>
+    <title>mathGauge - Daily Calibration</title>
   </head>
   <body class="app">
-    <img class="snoo" src="/snoo.png" alt="Snoo" />
     <div class="content">
-      <h1 class="title" id="title"></h1>
+      <div class="logo-container">
+        <span class="logo-emoji">🧠</span>
+        <h1 class="brand-title">mathGauge</h1>
+      </div>
+      <h2 class="title" id="title">Hey user 👋</h2>
       <p class="description">
-        Edit <span class="code">src/client/splash.ts</span> to get started.
+        How well do you know what you know? Play today's daily 3-round intuition calibration game.
       </p>
+      
+      <div class="hud-box hidden" id="hud-box">
+        <div class="hud-item streak-stat">
+          <span class="stat-icon">🔥</span>
+          <span id="streak-val">0</span> day streak
+        </div>
+        <div class="hud-item calibration-stat">
+          <span class="stat-icon">🎯</span>
+          <span id="calibration-val">--%</span>
+        </div>
+        <div class="hud-item tier-stat">
+          <span id="tier-badge">🟤</span>
+          <span id="tier-val">Loading</span>
+        </div>
+      </div>
     </div>
+    
     <div>
-      <button class="start-button" id="start-button">Start</button>
+      <button class="start-button" id="start-button">Play Today's Puzzle</button>
     </div>
+    
     <footer class="footer">
-      <div class="docs-link" tabindex="0" id="docs-link">Docs</div>
+      <div class="docs-link" tabindex="0" id="docs-link">Rules</div>
       <span class="divider">|</span>
       <div class="docs-link" tabindex="0" id="playtest-link">r/Devvit</div>
-      <span class="divider">|</span>
-      <div class="docs-link" tabindex="0" id="discord-link">Discord</div>
     </footer>
     <script type="module" src="splash.ts" defer></script>
   </body>

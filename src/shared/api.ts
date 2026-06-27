@@ -23,10 +23,18 @@ export type UserProfile = {
   totalRoundsPlayed: number;
 };
 
+export type TodayResults = {
+  scores: number[];
+  stars: number[];
+  accuracies: (number | boolean)[];
+  totalScore: number;
+};
+
 export type InitResponse = {
   username: string;
   hasPlayedToday: boolean;
   profile: UserProfile;
+  todayResults?: TodayResults | null;
 };
 
 export type SubmitRoundRequest = {
