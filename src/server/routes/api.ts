@@ -20,7 +20,8 @@ import type {
   BinaryDistribution,
   LeaderboardResponse,
   LeaderboardEntry,
-  ContributedQuestion
+  ContributedQuestion,
+  TodayResults
 } from '../../shared/api';
 
 type FullQuestion = {
@@ -89,12 +90,12 @@ async function getUserProfile(userId: string, username: string): Promise<UserPro
 
 // Helper to fetch or fallback to a puzzle
 function getTodayPuzzle(dateStr: string): DailyPuzzle {
-  let puzzle = puzzles[dateStr];
+  let puzzle = puzzles[dateStr] as FullPuzzle | undefined;
   if (!puzzle) {
     // Fallback to the first puzzle in puzzles.json if today is not pre-authored
     const keys = Object.keys(puzzles);
     const fallbackKey = keys[0] ?? '';
-    puzzle = puzzles[fallbackKey];
+    puzzle = puzzles[fallbackKey] as FullPuzzle;
   }
   
   return {
@@ -107,11 +108,11 @@ function getTodayPuzzle(dateStr: string): DailyPuzzle {
 
 // Get the actual answers for today's puzzle (server-only verification)
 function getTodayPuzzleFull(dateStr: string): FullPuzzle {
-  let puzzle = puzzles[dateStr];
+  let puzzle = puzzles[dateStr] as FullPuzzle | undefined;
   if (!puzzle) {
     const keys = Object.keys(puzzles);
     const fallbackKey = keys[0] ?? '';
-    puzzle = puzzles[fallbackKey];
+    puzzle = puzzles[fallbackKey] as FullPuzzle;
   }
   return puzzle;
 }
@@ -135,9 +136,9 @@ api.get('/init', async (c) => {
     if (resultsData && Object.keys(resultsData).length > 0) {
       try {
         todayResults = {
-          scores: JSON.parse(resultsData.scores) as number[],
-          stars: JSON.parse(resultsData.stars) as number[],
-          accuracies: JSON.parse(resultsData.accuracies) as (number | boolean)[],
+          scores: JSON.parse(resultsData.scores ?? '[]') as number[],
+          stars: JSON.parse(resultsData.stars ?? '[]') as number[],
+          accuracies: JSON.parse(resultsData.accuracies ?? '[]') as (number | boolean)[],
           totalScore: parseInt(resultsData.totalScore || '0')
         };
       } catch (err) {
@@ -184,7 +185,7 @@ api.post('/submit-round', async (c) => {
 
   if (roundData.type === 'estimation') {
     const guessNum = parseFloat(body.guess) || 0;
-    const actualNum = roundData.answer;
+    const actualNum = roundData.answer as number;
     const accuracy = calculateEstimationAccuracy(guessNum, actualNum);
     const score = calculateRoundScore('estimation', body.stars, accuracy);
     
@@ -404,9 +405,9 @@ api.get('/results', async (c) => {
   };
 
   const [round1, round2, round3] = await Promise.all([
-    getEstimationDist(1, puzzle.round1.answer),
-    getEstimationDist(2, puzzle.round2.answer),
-    getBinaryDist(puzzle.round3.answer)
+    getEstimationDist(1, puzzle.round1.answer as number),
+    getEstimationDist(2, puzzle.round2.answer as number),
+    getBinaryDist(puzzle.round3.answer as boolean)
   ]);
 
   return c.json<DailyResultsResponse>({

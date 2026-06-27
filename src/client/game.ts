@@ -1,11 +1,4 @@
-import * as Phaser from 'phaser';
-import { AUTO, Game } from 'phaser';
-import { Boot } from './scenes/Boot';
-import { Preloader } from './scenes/Preloader';
-import { BellCurveScene } from './scenes/BellCurveScene';
-import { SplitBarScene } from './scenes/SplitBarScene';
-import { ScoreScene } from './scenes/ScoreScene';
-import { StreakScene } from './scenes/StreakScene';
+import { initPhaser, stopAllPhaserScenes } from './phaserManager';
 
 import type {
   InitResponse,
@@ -19,43 +12,12 @@ import type {
 } from '../shared/api';
 
 /* ----------------------------------------------------
- * Phaser Initialization
- * ---------------------------------------------------- */
-const phaserConfig: Phaser.Types.Core.GameConfig = {
-  type: AUTO,
-  parent: 'game-container',
-  backgroundColor: '#0b0f19',
-  scale: {
-    mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH,
-    width: 800,
-    height: 500,
-  },
-  scene: [
-    Boot,
-    Preloader,
-    BellCurveScene,
-    SplitBarScene,
-    ScoreScene,
-    StreakScene
-  ],
-};
-
-let phaserGame: Game | null = null;
-
-function initPhaser() {
-  if (!phaserGame) {
-    phaserGame = new Game(phaserConfig);
-  }
-}
-
-/* ----------------------------------------------------
  * Game State Variables
  * ---------------------------------------------------- */
 let currentRound: 1 | 2 | 3 = 1;
 let currentStars: number = 3;
 let binaryGuess: boolean | null = null; // for round 3
-let timerInterval: ReturnType<typeof setInterval> | null = null;
+let timerInterval: ReturnType<typeof setInterval> | undefined = undefined;
 let timeLeft: number = 30;
 let hasPlayedToday = false;
 
@@ -251,7 +213,7 @@ async function loadGameInit() {
         initData.todayResults.stars.forEach((s, idx) => { if (idx < 3) roundStars[idx] = s; });
         initData.todayResults.accuracies.forEach((a, idx) => {
           if (idx === 2) {
-            roundAccuracies[idx] = a === true || a === 'true' || a === 1;
+            roundAccuracies[idx] = a === true || a === 1;
           } else if (idx < 2) {
             roundAccuracies[idx] = Number(a);
           }
@@ -393,16 +355,16 @@ async function showRevealScene(roundNum: 1 | 2 | 3, _result: SubmitRoundResponse
     
     const resultsData = (await distRes.json()) as DailyResultsResponse;
     
-    initPhaser();
+    const gameInstance = initPhaser();
     
     // Start Phaser scene
     if (roundNum === 1 || roundNum === 2) {
       const dist = roundNum === 1 ? resultsData.round1 : resultsData.round2;
       // Start BellCurveScene in Phaser
-      phaserGame!.scene.start('BellCurveScene', dist);
+      gameInstance.scene.start('BellCurveScene', dist);
     } else {
       // Start SplitBarScene in Phaser
-      phaserGame!.scene.start('SplitBarScene', resultsData.round3);
+      gameInstance.scene.start('SplitBarScene', resultsData.round3);
     }
     
     // Easing timer to fade in "Continue" button once reveal plays
@@ -424,10 +386,7 @@ async function showRevealScene(roundNum: 1 | 2 | 3, _result: SubmitRoundResponse
 // When clicking continue on the reveal overlay
 async function handleRevealContinue() {
   // Stop all active scenes
-  if (phaserGame) {
-    if (phaserGame.scene.getScene('BellCurveScene')) phaserGame.scene.stop('BellCurveScene');
-    if (phaserGame.scene.getScene('SplitBarScene')) phaserGame.scene.stop('SplitBarScene');
-  }
+  stopAllPhaserScenes();
 
   if (currentRound < 3) {
     loadRoundScreen((currentRound + 1) as 1 | 2 | 3);
