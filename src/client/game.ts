@@ -348,6 +348,12 @@ async function showRevealScene(roundNum: 1 | 2 | 3, _result: SubmitRoundResponse
   revealTitle.textContent = `Revealing Round ${roundNum}...`;
   revealContinueBtn.classList.add('hidden');
   
+  if (roundNum < 3) {
+    revealContinueBtn.textContent = 'Continue to Next Round';
+  } else {
+    revealContinueBtn.textContent = 'Finish & View Results';
+  }
+  
   try {
     // Fetch latest community distribution results
     const distRes = await fetch('/api/results');
