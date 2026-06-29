@@ -1,149 +1,562 @@
 {
   "2026-06-24": {
     "date": "2026-06-24",
-    "round1": {
-      "type": "estimation",
-      "question": "How many seconds are in a single day?",
-      "answer": 86400,
-      "explanation": "There are 24 hours * 60 minutes * 60 seconds = 86,400 seconds in a day."
-    },
-    "round2": {
-      "type": "estimation",
-      "question": "How many characters is the maximum limit for a single standard SMS message?",
-      "answer": 160,
-      "explanation": "Standard SMS messaging limits individual text messages to 160 characters."
-    },
-    "round3": {
-      "type": "proof_or_bluff",
-      "question": "Every prime number greater than 3 can be written in the form 6n + 1 or 6n - 1 for some integer n.",
-      "answer": true,
-      "explanation": "Any integer can be written as 6n + r where r is -2, -1, 0, 1, 2, or 3. Since primes > 3 cannot be divisible by 2 or 3, r must be -1 or 1."
-    }
+    "rounds": [
+      {
+        "type": "estimation",
+        "question": "How many seconds are in a single day?",
+        "answer": 86400,
+        "explanation": "There are 24 hours * 60 minutes * 60 seconds = 86,400 seconds.",
+        "category": "math"
+      },
+      {
+        "type": "estimation",
+        "question": "In what year was the Magna Carta signed?",
+        "answer": 1215,
+        "explanation": "The Magna Carta was signed by King John at Runnymede in 1215.",
+        "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "What is the speed of light in vacuum in millions of meters per second (approximate integer)?",
+        "answer": 300,
+        "explanation": "Light travels at approximately 299,792,458 meters per second, which rounds to 300 million m/s.",
+        "category": "science"
+      },
+      {
+        "type": "estimation",
+        "question": "What is the official distance of a standard marathon race in meters?",
+        "answer": 42195,
+        "explanation": "The standard marathon distance is 42,195 meters (26 miles and 385 yards).",
+        "category": "geography"
+      },
+      {
+        "type": "proof_or_bluff",
+        "question": "Goldfish have a memory span of only three seconds.",
+        "answer": false,
+        "explanation": "Goldfish have been shown to have memory spans of at least several months and can be trained to respond to signals.",
+        "category": "myth_or_fact"
+      }
+    ]
   },
   "2026-06-25": {
     "date": "2026-06-25",
-    "round1": {
-      "type": "estimation",
-      "question": "How many total squares of any size (1x1, 2x2, up to 8x8) are on a standard chessboard?",
-      "answer": 204,
-      "explanation": "The sum is 1² + 2² + 3² + 4² + 5² + 6² + 7² + 8² = 204 squares total."
-    },
-    "round2": {
-      "type": "estimation",
-      "question": "What is the official distance of a standard marathon race in meters?",
-      "answer": 42195,
-      "explanation": "The standard marathon distance is 42.195 kilometers, which equals 42,195 meters."
-    },
-    "round3": {
-      "type": "proof_or_bluff",
-      "question": "A number is divisible by 11 if and only if the alternating sum of its digits is divisible by 11.",
-      "answer": true,
-      "explanation": "This is a classic divisibility rule. For example, 121: 1 - 2 + 1 = 0, which is divisible by 11."
-    }
+    "rounds": [
+      {
+        "type": "estimation",
+        "question": "What is the sum of all interior angles of a regular hexagon in degrees?",
+        "answer": 720,
+        "explanation": "The formula is (n-2) * 180. For a hexagon (n=6), this is 4 * 180 = 720 degrees.",
+        "category": "math"
+      },
+      {
+        "type": "estimation",
+        "question": "In what year did the Berlin Wall fall?",
+        "answer": 1989,
+        "explanation": "The Berlin Wall was opened on November 9, 1989, leading to the reunification of Germany.",
+        "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "At what temperature in Fahrenheit does water boil under standard atmospheric pressure?",
+        "answer": 212,
+        "explanation": "Water boils at 100 degrees Celsius, which is equivalent to 212 degrees Fahrenheit.",
+        "category": "science"
+      },
+      {
+        "type": "estimation",
+        "question": "How many standard time zones are officially established in the world?",
+        "answer": 24,
+        "explanation": "The world is divided longitudinally into 24 standard time zones representing 15 degrees of longitude each.",
+        "category": "geography"
+      },
+      {
+        "type": "proof_or_bluff",
+        "question": "Bananas grow on trees.",
+        "answer": false,
+        "explanation": "Bananas grow on large herbaceous plants (herbs), not trees, as they lack woody trunks.",
+        "category": "myth_or_fact"
+      }
+    ]
   },
   "2026-06-26": {
     "date": "2026-06-26",
-    "round1": {
-      "type": "estimation",
-      "question": "How many prime numbers are there under 1,000?",
-      "answer": 168,
-      "explanation": "There are exactly 168 prime numbers between 1 and 1,000, starting with 2 and ending with 997."
-    },
-    "round2": {
-      "type": "estimation",
-      "question": "A standard deck is shuffled. What are the odds (as 1 in X) of being dealt a royal flush in a 5-card hand?",
-      "answer": 649740,
-      "explanation": "There are 4 royal flushes out of 2,598,960 possible hands. 2,598,960 / 4 = 649,740."
-    },
-    "round3": {
-      "type": "proof_or_bluff",
-      "question": "The product of any 4 consecutive integers is always divisible by 24.",
-      "answer": true,
-      "explanation": "Among any 4 consecutive integers, one is divisible by 4, one is even and divisible by 2, and at least one is divisible by 3. 4 * 2 * 3 = 24."
-    }
+    "rounds": [
+      {
+        "type": "estimation",
+        "question": "How many prime numbers are there under 100?",
+        "answer": 25,
+        "explanation": "There are exactly 25 prime numbers between 1 and 100, starting with 2 and ending with 97.",
+        "category": "math"
+      },
+      {
+        "type": "estimation",
+        "question": "In what year did Christopher Columbus first reach the Americas?",
+        "answer": 1492,
+        "explanation": "Columbus landed in the Bahamas on October 12, 1492.",
+        "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "How many bones are there in a standard adult human skeleton?",
+        "answer": 206,
+        "explanation": "Humans are born with around 270 bones, but fusion leaves standard adults with 206 bones.",
+        "category": "science"
+      },
+      {
+        "type": "estimation",
+        "question": "How many countries share a land border with China?",
+        "answer": 14,
+        "explanation": "China shares land borders with 14 sovereign states, the most in the world along with Russia.",
+        "category": "geography"
+      },
+      {
+        "type": "proof_or_bluff",
+        "question": "Lightning never strikes the same place twice.",
+        "answer": false,
+        "explanation": "Lightning frequently strikes the same place twice, especially tall isolated structures like the Empire State Building.",
+        "category": "myth_or_fact"
+      }
+    ]
   },
   "2026-06-27": {
     "date": "2026-06-27",
-    "round1": {
-      "type": "estimation",
-      "question": "What is the sum of all integers from 1 to 100?",
-      "answer": 5050,
-      "explanation": "Using the arithmetic series sum formula: n(n + 1)/2 = 100 * 101 / 2 = 5,050."
-    },
-    "round2": {
-      "type": "estimation",
-      "question": "How many total keys (both white and black) are there on a standard full-size piano?",
-      "answer": 88,
-      "explanation": "A standard piano keyboard has 88 keys: 52 white keys and 36 black keys."
-    },
-    "round3": {
-      "type": "proof_or_bluff",
-      "question": "The sum of any two prime numbers is always an even number.",
-      "answer": false,
-      "explanation": "Counterexample: 2 and 3 are prime, but 2 + 3 = 5, which is an odd number."
-    }
+    "rounds": [
+      {
+        "type": "estimation",
+        "question": "What is the value of 2 raised to the power of 10?",
+        "answer": 1024,
+        "explanation": "2^10 = 1,024.",
+        "category": "math"
+      },
+      {
+        "type": "estimation",
+        "question": "In what year did the French Revolution begin?",
+        "answer": 1789,
+        "explanation": "The French Revolution began with the Storming of the Bastille on July 14, 1789.",
+        "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "What is the average distance from the Earth to the Moon in thousands of kilometers?",
+        "answer": 384,
+        "explanation": "The average orbital distance from Earth to the Moon is approximately 384,400 kilometers.",
+        "category": "science"
+      },
+      {
+        "type": "estimation",
+        "question": "How many US states share a direct land border with Canada?",
+        "answer": 13,
+        "explanation": "13 states share borders with Canada, including Alaska, Washington, Montana, and New York.",
+        "category": "geography"
+      },
+      {
+        "type": "proof_or_bluff",
+        "question": "Humans only use 10% of their brains.",
+        "answer": false,
+        "explanation": "Brain imaging scans show that humans use virtually all parts of their brain, and most of it is active all the time.",
+        "category": "myth_or_fact"
+      }
+    ]
   },
   "2026-06-28": {
     "date": "2026-06-28",
-    "round1": {
-      "type": "estimation",
-      "question": "How many vertices does a regular icosahedron (a 3D shape with 20 triangular faces) have?",
-      "answer": 12,
-      "explanation": "A regular icosahedron has 20 faces, 30 edges, and exactly 12 vertices."
-    },
-    "round2": {
-      "type": "estimation",
-      "question": "How many standard time zones are officially established in the world?",
-      "answer": 24,
-      "explanation": "The world is divided longitudinally into 24 standard time zones, each representing 15 degrees of longitude."
-    },
-    "round3": {
-      "type": "proof_or_bluff",
-      "question": "The square of any odd integer always leaves a remainder of 1 when divided by 8.",
-      "answer": true,
-      "explanation": "An odd integer is 2k+1. Its square is 4k(k+1) + 1. Since either k or k+1 must be even, 4k(k+1) is divisible by 8, leaving a remainder of 1."
-    }
+    "rounds": [
+      {
+        "type": "estimation",
+        "question": "What is the sum of all integers from 1 to 100?",
+        "answer": 5050,
+        "explanation": "Using the arithmetic sum formula: n(n + 1)/2 = 100 * 101 / 2 = 5,050.",
+        "category": "math"
+      },
+      {
+        "type": "estimation",
+        "question": "In what year did World War I begin?",
+        "answer": 1914,
+        "explanation": "WWI began on July 28, 1914, following the assassination of Archduke Franz Ferdinand.",
+        "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "How many minutes does it take light from the Sun to reach Earth (approximate integer)?",
+        "answer": 8,
+        "explanation": "Light from the Sun takes approximately 8 minutes and 20 seconds to reach Earth.",
+        "category": "science"
+      },
+      {
+        "type": "estimation",
+        "question": "What is the average depth of the Pacific Ocean in meters (approximate to nearest thousand)?",
+        "answer": 4000,
+        "explanation": "The Pacific Ocean has an average depth of approximately 4,000 meters (13,000 feet).",
+        "category": "geography"
+      },
+      {
+        "type": "proof_or_bluff",
+        "question": "A day on Venus is longer than a year on Venus.",
+        "answer": true,
+        "explanation": "Venus takes 243 Earth days to rotate once, but only 225 Earth days to complete one orbit around the Sun.",
+        "category": "myth_or_fact"
+      }
+    ]
   },
   "2026-06-29": {
     "date": "2026-06-29",
-    "round1": {
-      "type": "estimation",
-      "question": "How many total possible starting moves are available to White in a standard game of chess?",
-      "answer": 20,
-      "explanation": "White has 16 possible pawn moves (each of the 8 pawns can move 1 or 2 squares) and 4 possible knight moves."
-    },
-    "round2": {
-      "type": "estimation",
-      "question": "What is the total number of dots on a standard double-six domino set?",
-      "answer": 168,
-      "explanation": "A double-six set has 28 tiles. The sum of dots on all tiles is 168."
-    },
-    "round3": {
-      "type": "proof_or_bluff",
-      "question": "The derivative of any even differentiable function is an odd function.",
-      "answer": true,
-      "explanation": "For an even function f(-x) = f(x). Taking derivatives gives -f'(-x) = f'(x) -> f'(-x) = -f'(x), which is the definition of an odd function."
-    }
+    "rounds": [
+      {
+        "type": "estimation",
+        "question": "How many vertices does a regular icosahedron (a 3D shape with 20 triangular faces) have?",
+        "answer": 12,
+        "explanation": "A regular icosahedron has 20 faces, 30 edges, and exactly 12 vertices.",
+        "category": "math"
+      },
+      {
+        "type": "estimation",
+        "question": "In what year was the United States Declaration of Independence signed?",
+        "answer": 1776,
+        "explanation": "The Declaration of Independence was approved by the Continental Congress on July 4, 1776.",
+        "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "What is the atomic number of Gold?",
+        "answer": 79,
+        "explanation": "Gold has the chemical symbol Au and its atomic number is 79.",
+        "category": "science"
+      },
+      {
+        "type": "estimation",
+        "question": "How many major islands make up the Hawaiian archipelago (main windward islands)?",
+        "answer": 8,
+        "explanation": "There are 8 main islands: Niihau, Kauai, Oahu, Molokai, Lanai, Kahoolawe, Maui, and Hawaii.",
+        "category": "geography"
+      },
+      {
+        "type": "proof_or_bluff",
+        "question": "Sound travels faster in water than in air.",
+        "answer": true,
+        "explanation": "Sound travels at about 1,480 m/s in water compared to 343 m/s in air, because water is denser and less compressible.",
+        "category": "myth_or_fact"
+      }
+    ]
   },
   "2026-06-30": {
     "date": "2026-06-30",
-    "round1": {
-      "type": "estimation",
-      "question": "How many degrees are in the sum of the interior angles of a regular hexagon?",
-      "answer": 720,
-      "explanation": "The formula is (n - 2) * 180. For a hexagon (n=6), (6 - 2) * 180 = 4 * 180 = 720 degrees."
-    },
-    "round2": {
-      "type": "estimation",
-      "question": "How many digits are in the value of 2^20?",
-      "answer": 7,
-      "explanation": "2^20 = 1,048,576 which has exactly 7 digits."
-    },
-    "round3": {
-      "type": "proof_or_bluff",
-      "question": "For any two positive real numbers a and b, the arithmetic mean is always strictly greater than the geometric mean.",
-      "answer": false,
-      "explanation": "By AM-GM inequality, the arithmetic mean is greater than or equal to the geometric mean. If a = b, they are equal, so it is not *strictly* greater."
-    }
+    "rounds": [
+      {
+        "type": "estimation",
+        "question": "How many faces does a standard dodecahedron have?",
+        "answer": 12,
+        "explanation": "A regular dodecahedron is a 3D shape with exactly 12 pentagonal faces.",
+        "category": "math"
+      },
+      {
+        "type": "estimation",
+        "question": "In what year was the Roman city of Pompeii destroyed by the eruption of Mount Vesuvius?",
+        "answer": 79,
+        "explanation": "Mount Vesuvius erupted in 79 AD, burying Pompeii under ash and pumice.",
+        "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "What is the average body temperature of a healthy human in degrees Celsius?",
+        "answer": 37,
+        "explanation": "The typical healthy body temperature is approximately 37 degrees Celsius (98.6 degrees Fahrenheit).",
+        "category": "science"
+      },
+      {
+        "type": "estimation",
+        "question": "What is the height of Mount Everest in meters (approximate to nearest thousand)?",
+        "answer": 8000,
+        "explanation": "Mount Everest's peak is officially 8,848 meters high.",
+        "category": "geography"
+      },
+      {
+        "type": "proof_or_bluff",
+        "question": "Chameleons change color solely to blend into their surroundings.",
+        "answer": false,
+        "explanation": "Chameleons change color primarily for temperature regulation, mood expression, and social communication.",
+        "category": "myth_or_fact"
+      }
+    ]
+  },
+  "2026-07-01": {
+    "date": "2026-07-01",
+    "rounds": [
+      {
+        "type": "estimation",
+        "question": "How many total starting moves (pawns and knights) are available to White in a standard game of chess?",
+        "answer": 20,
+        "explanation": "White has 16 pawn moves (8 pawns can move 1 or 2 squares) and 4 knight moves.",
+        "category": "math"
+      },
+      {
+        "type": "estimation",
+        "question": "In what year did the Titanic sink?",
+        "answer": 1912,
+        "explanation": "The Titanic struck an iceberg and sank on April 15, 1912, on its maiden voyage.",
+        "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "How many elements are currently listed on the periodic table?",
+        "answer": 118,
+        "explanation": "There are 118 confirmed elements, from Hydrogen (1) to Oganesson (118).",
+        "category": "science"
+      },
+      {
+        "type": "estimation",
+        "question": "What is the length of the Nile River in kilometers (approximate to nearest thousand)?",
+        "answer": 7000,
+        "explanation": "The Nile is approximately 6,650 kilometers long (often rounded to 7,000 km).",
+        "category": "geography"
+      },
+      {
+        "type": "proof_or_bluff",
+        "question": "The Great Wall of China is visible from space with the naked eye.",
+        "answer": false,
+        "explanation": "The wall is too narrow and made of local materials that match the landscape. It is not visible without magnification.",
+        "category": "myth_or_fact"
+      }
+    ]
+  },
+  "2026-07-02": {
+    "date": "2026-07-02",
+    "rounds": [
+      {
+        "type": "estimation",
+        "question": "How many degrees are in a full circle?",
+        "answer": 360,
+        "explanation": "A full revolution around a point is exactly 360 degrees.",
+        "category": "math"
+      },
+      {
+        "type": "estimation",
+        "question": "In what year did the Wright brothers make their first successful powered airplane flight?",
+        "answer": 1903,
+        "explanation": "Orville and Wilbur Wright made their historic flight at Kitty Hawk in 1903.",
+        "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "What is the percentage of nitrogen in Earth's atmosphere (approximate percentage)?",
+        "answer": 78,
+        "explanation": "Earth's atmosphere is composed of roughly 78% nitrogen, 21% oxygen, and 1% other gases.",
+        "category": "science"
+      },
+      {
+        "type": "estimation",
+        "question": "How many Great Lakes are located in North America?",
+        "answer": 5,
+        "explanation": "There are 5 Great Lakes: Superior, Michigan, Huron, Erie, and Ontario.",
+        "category": "geography"
+      },
+      {
+        "type": "proof_or_bluff",
+        "question": "Whip cracks make a sound because the tip breaks the sound barrier.",
+        "answer": true,
+        "explanation": "The loop of the whip travels down the cord, accelerating until the tip exceeds 343 m/s, creating a mini sonic boom.",
+        "category": "myth_or_fact"
+      }
+    ]
+  },
+  "2026-07-03": {
+    "date": "2026-07-03",
+    "rounds": [
+      {
+        "type": "estimation",
+        "question": "What is the decimal number 25 represented in base 2 (binary)?",
+        "answer": 11001,
+        "explanation": "25 in binary is 11001 (16 + 8 + 1).",
+        "category": "math"
+      },
+      {
+        "type": "estimation",
+        "question": "In what year was the printing press invented by Johannes Gutenberg?",
+        "answer": 1440,
+        "explanation": "Gutenberg completed his movable type printing press around 1440 in Mainz, Germany.",
+        "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "How many teeth does an adult human typically have (including all four wisdom teeth)?",
+        "answer": 32,
+        "explanation": "A complete adult set of teeth has exactly 32 teeth (16 on top, 16 on bottom).",
+        "category": "science"
+      },
+      {
+        "type": "estimation",
+        "question": "How many landlocked countries are there in South America?",
+        "answer": 2,
+        "explanation": "Only Paraguay and Bolivia are completely landlocked in South America.",
+        "category": "geography"
+      },
+      {
+        "type": "proof_or_bluff",
+        "question": "Tomatoes are botanically classified as fruits, not vegetables.",
+        "answer": true,
+        "explanation": "Botanically, a tomato is a berry since it grows from the flower ovary and contains seeds.",
+        "category": "myth_or_fact"
+      }
+    ]
+  },
+  "2026-07-04": {
+    "date": "2026-07-04",
+    "rounds": [
+      {
+        "type": "estimation",
+        "question": "How many digits are in the value of 10 raised to the power of 6 (1,000,000)?",
+        "answer": 7,
+        "explanation": "1,000,000 has exactly 7 digits (one 1 followed by six 0s).",
+        "category": "math"
+      },
+      {
+        "type": "estimation",
+        "question": "In what year did the Apollo 11 mission land the first humans on the Moon?",
+        "answer": 1969,
+        "explanation": "Neil Armstrong and Buzz Aldrin landed on the Moon on July 20, 1969.",
+        "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "What is the speed of sound in air at 20 degrees Celsius in meters per second?",
+        "answer": 343,
+        "explanation": "At 20 °C, sound travels in dry air at approximately 343 meters per second.",
+        "category": "science"
+      },
+      {
+        "type": "estimation",
+        "question": "How many countries are members of the European Union (as of 2026)?",
+        "answer": 27,
+        "explanation": "There are 27 member states in the EU following the exit of the UK.",
+        "category": "geography"
+      },
+      {
+        "type": "proof_or_bluff",
+        "question": "Sharks are aquatic mammals.",
+        "answer": false,
+        "explanation": "Sharks are cartilaginous fish, not mammals, as they breathe through gills and lack mammary glands.",
+        "category": "myth_or_fact"
+      }
+    ]
+  },
+  "2026-07-05": {
+    "date": "2026-07-05",
+    "rounds": [
+      {
+        "type": "estimation",
+        "question": "How many cards are in a standard playing deck excluding jokers?",
+        "answer": 52,
+        "explanation": "A standard deck has 4 suits of 13 cards each = 52 cards.",
+        "category": "math"
+      },
+      {
+        "type": "estimation",
+        "question": "In what year did the Western Roman Empire officially end?",
+        "answer": 476,
+        "explanation": "The Western Roman Empire fell in 476 AD when Romulus Augustulus was deposed.",
+        "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "What is the average percentage of water in a standard adult human body (approximate integer)?",
+        "answer": 60,
+        "explanation": "The human body is made up of approximately 60% water on average.",
+        "category": "science"
+      },
+      {
+        "type": "estimation",
+        "question": "How many states make up the Commonwealth of Australia?",
+        "answer": 6,
+        "explanation": "Australia consists of 6 states: New South Wales, Victoria, Queensland, South Australia, Western Australia, and Tasmania.",
+        "category": "geography"
+      },
+      {
+        "type": "proof_or_bluff",
+        "question": "Bats are blind.",
+        "answer": false,
+        "explanation": "Bats can see quite well. Some larger bats do not use echolocation at all and have excellent night vision.",
+        "category": "myth_or_fact"
+      }
+    ]
+  },
+  "2026-07-06": {
+    "date": "2026-07-06",
+    "rounds": [
+      {
+        "type": "estimation",
+        "question": "How many total keys (both white and black) are there on a standard full-size piano?",
+        "answer": 88,
+        "explanation": "A standard keyboard has 52 white keys and 36 black keys, summing to 88.",
+        "category": "math"
+      },
+      {
+        "type": "estimation",
+        "question": "In what year was the Suez Canal officially opened for navigation?",
+        "answer": 1869,
+        "explanation": "The Suez Canal was opened on November 17, 1869, connecting the Mediterranean and Red seas.",
+        "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "What is the escape velocity of Earth in kilometers per second?",
+        "answer": 11,
+        "explanation": "Earth's escape velocity is approximately 11.2 kilometers per second (approx 40,320 km/h).",
+        "category": "science"
+      },
+      {
+        "type": "estimation",
+        "question": "How many countries border the Caspian Sea?",
+        "answer": 5,
+        "explanation": "5 nations border the Caspian Sea: Russia, Kazakhstan, Turkmenistan, Iran, and Azerbaijan.",
+        "category": "geography"
+      },
+      {
+        "type": "proof_or_bluff",
+        "question": "Ostriches bury their heads in the sand when frightened.",
+        "answer": false,
+        "explanation": "Ostriches lay their heads flat on the ground to blend in, which looks like burying them from a distance.",
+        "category": "myth_or_fact"
+      }
+    ]
+  },
+  "2026-07-07": {
+    "date": "2026-07-07",
+    "rounds": [
+      {
+        "type": "estimation",
+        "question": "What is the value of 5 factorial (5!)?",
+        "answer": 120,
+        "explanation": "5! = 5 * 4 * 3 * 2 * 1 = 120.",
+        "category": "math"
+      },
+      {
+        "type": "estimation",
+        "question": "In what year did the United Nations officially charter and begin operations?",
+        "answer": 1945,
+        "explanation": "The UN Charter became active on October 24, 1945, at the end of WWII.",
+        "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "How many planetary moons in our solar system are larger than the dwarf planet Pluto?",
+        "answer": 7,
+        "explanation": "7 moons are larger than Pluto: Ganymede, Titan, Callisto, Io, Moon, Europa, and Triton.",
+        "category": "science"
+      },
+      {
+        "type": "estimation",
+        "question": "How many provinces make up the country of Canada?",
+        "answer": 10,
+        "explanation": "Canada consists of exactly 10 provinces and 3 territories.",
+        "category": "geography"
+      },
+      {
+        "type": "proof_or_bluff",
+        "question": "Albert Einstein failed mathematics in school.",
+        "answer": false,
+        "explanation": "Einstein was a prodigy who excelled at mathematics and was solving differential and integral calculus before age 15.",
+        "category": "myth_or_fact"
+      }
+    ]
   }
 }

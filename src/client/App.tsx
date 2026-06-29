@@ -4,6 +4,7 @@ import { ConfidenceStars } from './components/ConfidenceStars';
 import { LeaderboardTab } from './components/LeaderboardTab';
 import { ContributeTab } from './components/ContributeTab';
 import { initPhaser, stopAllPhaserScenes } from './phaserManager';
+import { showToast } from '@devvit/web/client';
 
 import type {
   InitResponse,
@@ -11,7 +12,8 @@ import type {
   UserProfile,
   SubmitRoundResponse,
   FinishGameResponse,
-  DailyResultsResponse
+  DailyResultsResponse,
+  LeaderboardResponse
 } from '../shared/api';
 
 export function App() {
@@ -25,7 +27,7 @@ export function App() {
   const [, setHasPlayedToday] = useState(false);
 
   // Active round states
-  const [currentRound, setCurrentRound] = useState<1 | 2 | 3>(1);
+  const [currentRound, setCurrentRound] = useState<number>(1);
   const [guess, setGuess] = useState('');
   const [binaryGuess, setBinaryGuess] = useState<boolean | null>(null);
   const [stars, setStars] = useState(3);
@@ -36,11 +38,23 @@ export function App() {
   const timerIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Round results cache
-  const [roundScores, setRoundScores] = useState<[number, number, number]>([0, 0, 0]);
-  const [roundStars, setRoundStars] = useState<[number, number, number]>([3, 3, 3]);
-  const [roundAccuracies, setRoundAccuracies] = useState<[number, number, boolean]>([0, 0, false]);
-  const [roundGuesses, setRoundGuesses] = useState<[string, string, string]>(['', '', '']);
+  const [roundScores, setRoundScores] = useState<number[]>([]);
+  const [roundStars, setRoundStars] = useState<number[]>([]);
+  const [roundAccuracies, setRoundAccuracies] = useState<(number | boolean)[]>([]);
+  const [roundGuesses, setRoundGuesses] = useState<string[]>([]);
   const [totalScore, setTotalScore] = useState(0);
+
+  // Inline feedback card state
+  const [roundFeedback, setRoundFeedback] = useState<{
+    roundNum: number;
+    score: number;
+    accuracy?: number | undefined;
+    isCorrect?: boolean | undefined;
+    guess: string;
+    actual: string;
+    explanation: string;
+    countdown: number;
+  } | null>(null);
 
   // Reveal screen states
   const [revealContinueVisible, setRevealContinueVisible] = useState(false);
@@ -66,9 +80,9 @@ export function App() {
           
           if (initData.hasPlayedToday && initData.todayResults) {
             const results = initData.todayResults;
-            setRoundScores(results.scores as [number, number, number]);
-            setRoundStars(results.stars as [number, number, number]);
-            setRoundAccuracies(results.accuracies as [number, number, boolean]);
+            setRoundScores(results.scores);
+            setRoundStars(results.stars);
+            setRoundAccuracies(results.accuracies);
             setTotalScore(results.totalScore);
             setScreen('results');
           } else if (initData.hasPlayedToday) {
@@ -124,8 +138,9 @@ export function App() {
   };
 
   const handleTimeout = () => {
-    // Determine fallback guess
-    const autoGuess = currentRound === 3
+    if (!puzzle) return;
+    const isBinary = puzzle.rounds[currentRound - 1]?.type === 'proof_or_bluff';
+    const autoGuess = isBinary
       ? (binaryGuess === null ? 'true' : binaryGuess.toString())
       : (guess.trim() || '0');
     
@@ -134,21 +149,44 @@ export function App() {
   };
 
   // --------------------------------------------------
+  // Inline feedback countdown effect
+  // --------------------------------------------------
+  useEffect(() => {
+    if (!roundFeedback) return;
+
+    const timer = setInterval(() => {
+      setRoundFeedback((prev) => {
+        if (!prev) return null;
+        if (prev.countdown <= 1) {
+          clearInterval(timer);
+          void advanceAfterFeedback();
+          return null;
+        }
+        return { ...prev, countdown: prev.countdown - 1 };
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [roundFeedback]);
+
+  // --------------------------------------------------
   // Submit actions
   // --------------------------------------------------
   const handleUserFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (currentRound === 3) {
+    if (!puzzle) return;
+    const isBinary = puzzle.rounds[currentRound - 1]?.type === 'proof_or_bluff';
+
+    if (isBinary) {
       if (binaryGuess === null) {
-        alert('Please select TRUE or FALSE first.');
+        showToast({ text: 'Please select TRUE or FALSE first.' });
         return;
       }
       void submitAnswerAction(binaryGuess.toString(), stars);
     } else {
       const estimate = guess.trim();
       if (!estimate || isNaN(Number(estimate))) {
-        // Show validation or alert
-        alert('Please enter a valid numeric estimate.');
+        showToast({ text: 'Please enter a valid numeric estimate.' });
         return;
       }
       void submitAnswerAction(estimate, stars);
@@ -173,104 +211,78 @@ export function App() {
       if (!res.ok) throw new Error();
 
       const submitResult = (await res.json()) as SubmitRoundResponse;
+      const roundIdx = currentRound - 1;
+      const question = puzzle!.rounds[roundIdx]!;
 
       // Update cached values
-      const updatedScores = [...roundScores] as [number, number, number];
-      updatedScores[currentRound - 1] = submitResult.score;
+      const updatedScores = [...roundScores];
+      updatedScores[roundIdx] = submitResult.score;
       setRoundScores(updatedScores);
 
-      const updatedStars = [...roundStars] as [number, number, number];
-      updatedStars[currentRound - 1] = starRating;
+      const updatedStars = [...roundStars];
+      updatedStars[roundIdx] = starRating;
       setRoundStars(updatedStars);
 
-      const updatedAcc = [...roundAccuracies] as [number, number, boolean];
-      updatedAcc[currentRound - 1] = currentRound === 3
+      const updatedAcc = [...roundAccuracies];
+      updatedAcc[roundIdx] = question.type === 'proof_or_bluff'
         ? (submitResult.isCorrect ?? false)
         : (submitResult.accuracy ?? 0);
       setRoundAccuracies(updatedAcc);
 
-      const updatedGuesses = [...roundGuesses] as [string, string, string];
-      updatedGuesses[currentRound - 1] = val;
+      const updatedGuesses = [...roundGuesses];
+      updatedGuesses[roundIdx] = val;
       setRoundGuesses(updatedGuesses);
 
-      // Transition to Reveal page and play Phaser
-      await triggerReveal(currentRound, submitResult);
+      // Display inline React feedback card
+      setRoundFeedback({
+        roundNum: currentRound,
+        score: submitResult.score,
+        accuracy: submitResult.accuracy,
+        isCorrect: submitResult.isCorrect,
+        guess: question.type === 'proof_or_bluff' ? (val === 'true' ? 'TRUE' : 'FALSE') : val,
+        actual: question.type === 'proof_or_bluff' ? (question.answer === true ? 'TRUE' : 'FALSE') : (question.answer?.toString() ?? ''),
+        explanation: question.explanation || '',
+        countdown: 5
+      });
     } catch (err) {
       console.error(err);
-      alert('Failed to submit answer. Retrying round timer.');
+      showToast({ text: 'Failed to submit answer. Retrying round timer.' });
       startTimer();
     } finally {
       setSubmittingAnswer(false);
     }
   };
 
-  // --------------------------------------------------
-  // Phaser Reveal Screen triggers
-  // --------------------------------------------------
-  const triggerReveal = async (roundNum: 1 | 2 | 3, _result: SubmitRoundResponse) => {
-    setRevealContinueVisible(false);
-    setScreen('reveal');
-
-    try {
-      const res = await fetch('/api/results');
-      if (!res.ok) throw new Error();
-      const resultsData = (await res.json()) as DailyResultsResponse;
-
-      // Determine which distribution to pass to Phaser
-      const distribution = roundNum === 3 
-        ? resultsData.round3 
-        : (roundNum === 1 ? resultsData.round1 : resultsData.round2);
-      
-      // Mount Phaser Canvas
-      const gameInstance = initPhaser();
-      
-      if (roundNum === 1 || roundNum === 2) {
-        gameInstance.scene.start('BellCurveScene', distribution);
-      } else {
-        gameInstance.scene.start('SplitBarScene', distribution);
-      }
-
-      // Easing timer to make "Continue" button appear
-      setTimeout(() => {
-        setRevealContinueVisible(true);
-      }, 3800);
-
-    } catch (err) {
-      console.error('Reveal initialization failed:', err);
-      setRevealContinueVisible(true);
-    }
-  };
-
-  const handleRevealContinue = async () => {
-    // Stop Phaser scenes
-    stopAllPhaserScenes();
-
-    if (currentRound < 3) {
-      // Load next round
-      const nextR = (currentRound + 1) as 1 | 2 | 3;
-      setCurrentRound(nextR);
+  const advanceAfterFeedback = async () => {
+    if (currentRound < 5) {
+      // Advance to next round
+      setCurrentRound((prev) => prev + 1);
       setGuess('');
       setBinaryGuess(null);
       setStars(3);
       setScreen('round');
       startTimer();
     } else {
-      // Save game and final scoring stats
+      // Game ended. Save final results and enter reveal screen
       setScreen('reveal');
       setSavingFinalScore(true);
       
       try {
+        const finalScores = [...roundScores];
+        const finalStars = [...roundStars];
+        const finalAccs = [...roundAccuracies];
+
         const res = await fetch('/api/finish-game', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            scores: roundScores,
-            stars: roundStars,
-            accuracies: roundAccuracies
+            scores: finalScores,
+            stars: finalStars,
+            accuracies: finalAccs
           })
         });
 
-        if (!res.ok) throw new Error();
+        if (!res.ok) throw new Error('Save score failed');
 
         const finishResult = (await res.json()) as FinishGameResponse;
         
@@ -278,15 +290,73 @@ export function App() {
         setProfile(finishResult.profile);
         setTotalScore(finishResult.totalScore);
         setHasPlayedToday(true);
-        setScreen('results');
+
+        // Fetch daily distributions & leaderboard for Phaser curve
+        const resultsRes = await fetch('/api/results');
+        const resultsData = resultsRes.ok ? (await resultsRes.json()) as DailyResultsResponse : null;
+
+        const lbRes = await fetch('/api/leaderboard');
+        const lbData = lbRes.ok ? (await lbRes.json()) as LeaderboardResponse : null;
+
+        setSavingFinalScore(false);
+
+        // Play the unified Phaser sequence
+        void playPhaserSequence(finishResult.totalScore, resultsData, lbData);
       } catch (err) {
         console.error(err);
-        alert('Failed to save score. Please try again.');
-        setRevealContinueVisible(true);
-      } finally {
-        setSavingFinalScore(false);
+        showToast({ text: 'Failed to save score. Please try again.' });
+        setScreen('results');
       }
     }
+  };
+
+  // --------------------------------------------------
+  // Play linear Phaser sequence on reveal screen
+  // --------------------------------------------------
+  const playPhaserSequence = (score: number, results: DailyResultsResponse | null, lb: LeaderboardResponse | null) => {
+    setRevealContinueVisible(false);
+    const gameInstance = initPhaser();
+
+    // Scene 1: Start ScoreScene to roll up final total score
+    gameInstance.scene.start('ScoreScene', { score });
+
+    // Scene 2: Wait 4.5 seconds, then transition to BellCurveScene
+    setTimeout(() => {
+      const allScores = lb?.entries.map((e) => e.score) || [score];
+      if (!allScores.includes(score)) allScores.push(score);
+
+      gameInstance.scene.stop('ScoreScene');
+      gameInstance.scene.start('BellCurveScene', {
+        guesses: allScores,
+        actual: 0,
+        userGuess: score,
+        percentile: lb?.userRank ? Math.round(100 - (lb.userRank / (lb.entries.length || 1)) * 100) : 50
+      });
+    }, 4500);
+
+    // Scene 3: Wait 9 seconds, then transition to SplitBarScene (plots Round 5 split)
+    setTimeout(() => {
+      gameInstance.scene.stop('BellCurveScene');
+      const binaryDist = results?.rounds[4] || {
+        trueCount: 50,
+        falseCount: 50,
+        trueConfidenceAvg: 3,
+        falseConfidenceAvg: 3,
+        actual: true,
+        userAnswer: true
+      };
+      gameInstance.scene.start('SplitBarScene', binaryDist);
+    }, 9000);
+
+    // Step 4: After 13 seconds, show the continue button to let player view results board
+    setTimeout(() => {
+      setRevealContinueVisible(true);
+    }, 13000);
+  };
+
+  const handleRevealContinue = () => {
+    stopAllPhaserScenes();
+    setScreen('results');
   };
 
   // --------------------------------------------------
@@ -297,19 +367,23 @@ export function App() {
     const todayStr = puzzle?.date || new Date().toISOString().split('T')[0];
     const r1 = Math.round(roundAccuracies[0] as number);
     const r2 = Math.round(roundAccuracies[1] as number);
-    const r3 = roundAccuracies[2] ? '✅' : '❌';
+    const r3 = Math.round(roundAccuracies[2] as number);
+    const r4 = Math.round(roundAccuracies[3] as number);
+    const r5 = roundAccuracies[4] ? '✅' : '❌';
     const sign = totalScore >= 0 ? '+' : '';
     
     let ociText = 'Calibrated';
     if (profile.oci > 10) ociText = 'Overconfident';
     else if (profile.oci < -10) ociText = 'Underconfident';
 
-    return `🧠 mathGauge daily test | ${todayStr}
+    return `🧠 Credence daily test | ${todayStr}
+📊 Total Score: ${sign}${totalScore} / 500
 
-📊 Total Score: ${sign}${totalScore} / 300
-🎯 R1 Estimation: ${r1}% accuracy (⭐${roundStars[0]})
-🎯 R2 Estimation: ${r2}% accuracy (⭐${roundStars[1]})
-⚖️ R3 Proof or Bluff: ${r3} (⭐${roundStars[2]})
+📐 R1 Math: ${r1}% accuracy (⭐${roundStars[0]})
+📜 R2 History: ${r2}% accuracy (⭐${roundStars[1]})
+🧪 R3 Science: ${r3}% accuracy (⭐${roundStars[2]})
+🌍 R4 Geography: ${r4}% accuracy (⭐${roundStars[3]})
+⚖️ R5 Myth/Fact: ${r5} (⭐${roundStars[4]})
 
 📈 Calibration Score: ${profile.calibrationScore}% (${profile.tier} ${profile.badge})
 ⚖️ Overconfidence Index: ${profile.oci >= 0 ? '+' : ''}${profile.oci} (${ociText})
@@ -323,8 +397,9 @@ How well do YOU know what you know? Play on Reddit!`;
       await navigator.clipboard.writeText(getShareText());
       setCopyFeedback('Copied to Clipboard! ✓');
       setTimeout(() => setCopyFeedback('Copy Score Card'), 2000);
+      showToast({ text: 'Score card copied to clipboard!' });
     } catch (err) {
-      alert('Copying failed. Please manually select and copy the text box.');
+      showToast({ text: 'Copying failed. Please copy text manually.' });
     }
   };
 
@@ -335,7 +410,7 @@ How well do YOU know what you know? Play on Reddit!`;
     <div className="screen-panel">
       <div className="card status-card">
         <span className="large-icon">🔄</span>
-        <h2>Loading mathGauge...</h2>
+        <h2>Loading Credence...</h2>
         <p>Connecting to developer portal and fetching assets.</p>
       </div>
     </div>
@@ -346,8 +421,8 @@ How well do YOU know what you know? Play on Reddit!`;
       <div className="hero-section">
         <h1 className="hero-title">How well do you know what you know?</h1>
         <p className="hero-subtitle">
-          Welcome to <span className="highlight-text">mathGauge</span>, the daily competitive math intuition test. 
-          Answer questions and rate your confidence. Know when you're right to maximize points; know when you're guessing to protect them!
+          Welcome to <span className="highlight-text">Credence</span>, the daily competitive multi-subject intuition game. 
+          Answer questions across Math, History, Science, Geography, and Myth/Fact, and rate your confidence.
         </p>
       </div>
       <div className="card start-card">
@@ -356,15 +431,15 @@ How well do YOU know what you know? Play on Reddit!`;
           <div className="rule-item">
             <span className="rule-num">1</span>
             <div>
-              <h3>2 Estimation Rounds</h3>
-              <p>Provide a numeric guess. Points scale based on log-distance accuracy.</p>
+              <h3>4 Estimation Rounds</h3>
+              <p>Math, History, Science, Geography. Points scale based on log-distance accuracy.</p>
             </div>
           </div>
           <div className="rule-item">
             <span className="rule-num">2</span>
             <div>
-              <h3>1 Proof or Bluff Round</h3>
-              <p>Decide whether a mathematical statement is True or False.</p>
+              <h3>1 Myth or Fact Round</h3>
+              <p>Decide whether a statements-based fact is True or False.</p>
             </div>
           </div>
           <div className="rule-item">
@@ -379,8 +454,15 @@ How well do YOU know what you know? Play on Reddit!`;
         <button 
           onClick={() => {
             setScreen('round');
+            setCurrentRound(1);
+            setGuess('');
+            setBinaryGuess(null);
+            setStars(3);
+            setRoundScores([]);
+            setRoundStars([]);
+            setRoundAccuracies([]);
+            setRoundGuesses([]);
             startTimer();
-            initPhaser();
           }} 
           className="btn btn-primary btn-large"
         >
@@ -395,7 +477,7 @@ How well do YOU know what you know? Play on Reddit!`;
       <div className="card status-card">
         <span className="large-icon">✅</span>
         <h2>Already Calibrated Today</h2>
-        <p>You have completed today's mathGauge. Check out your score summary and the global leaderboard below!</p>
+        <p>You have completed today's Credence. Check out your score summary and the global leaderboard below!</p>
         <button onClick={() => setScreen('results')} className="btn btn-primary">
           Go to Results
         </button>
@@ -405,19 +487,74 @@ How well do YOU know what you know? Play on Reddit!`;
 
   const renderRound = () => {
     if (!puzzle) return null;
-    const isEstimation = currentRound < 3;
-    const question = currentRound === 1 ? puzzle.round1 : (currentRound === 2 ? puzzle.round2 : puzzle.round3);
+    const roundIdx = currentRound - 1;
+    const question = puzzle.rounds[roundIdx];
+    if (!question) return null;
+    const isEstimation = question.type === 'estimation';
     const timerProgressPct = (timeLeft / 30) * 100;
     
     // Timer colors
     let timerColor = 'var(--color-success)';
-    if (timeLeft <= 10) timerColor = 'var(--color-error)';
-    else if (timeLeft <= 20) timerColor = 'var(--color-amber)';
+    if (timeLeft <= 5) timerColor = 'var(--color-error)';
+    else if (timeLeft <= 10) timerColor = 'var(--color-amber)';
+
+    // Inline feedback overlay card
+    if (roundFeedback) {
+      const isPos = roundFeedback.score >= 0;
+      return (
+        <div className="screen-panel">
+          <div className="card feedback-card animate-pop">
+            <div className="feedback-badge-container">
+              <span className={`feedback-icon ${isPos ? 'pos' : 'neg'}`}>
+                {question.type === 'proof_or_bluff'
+                  ? (roundFeedback.isCorrect ? '✅' : '❌')
+                  : (roundFeedback.score > 0 ? '🎯' : '⚠️')}
+              </span>
+            </div>
+            
+            <h2 className="feedback-title">
+              {question.type === 'proof_or_bluff'
+                ? (roundFeedback.isCorrect ? 'Correct!' : 'Wrong Answer')
+                : (roundFeedback.score > 0 ? 'Accurate Guess!' : 'Way Off!')}
+            </h2>
+
+            <div className="feedback-details-grid">
+              <div className="detail-box">
+                <span className="detail-lbl">Your Guess</span>
+                <span className="detail-val">{roundFeedback.guess}</span>
+              </div>
+              <div className="detail-box">
+                <span className="detail-lbl">Correct Answer</span>
+                <span className="detail-val">{roundFeedback.actual}</span>
+              </div>
+            </div>
+
+            <div className="feedback-score-bar">
+              <span className="score-lbl">ROUND SCORE</span>
+              <span className={`score-val ${isPos ? 'pos' : 'neg'}`}>
+                {isPos ? `+${roundFeedback.score}` : roundFeedback.score} pts
+              </span>
+            </div>
+
+            <div className="feedback-explanation">
+              <strong>Explanation:</strong>
+              <p>{roundFeedback.explanation}</p>
+            </div>
+
+            <div className="feedback-countdown-bar">
+              Next round starts in <strong>{roundFeedback.countdown}s</strong>...
+            </div>
+          </div>
+        </div>
+      );
+    }
 
     return (
       <div className="screen-panel">
         <div className="round-header">
-          <div className="round-badge">Round {currentRound} of 3</div>
+          <div className="round-badge">
+            Round {currentRound} of 5: <span className="cat-highlight">{question.category.toUpperCase()}</span>
+          </div>
           <div className="timer-display">
             <span className="timer-text">Timer:</span>
             <div className="timer-bar-container">
@@ -483,9 +620,9 @@ How well do YOU know what you know? Play on Reddit!`;
   const renderReveal = () => (
     <div className="screen-panel">
       <div className="reveal-header">
-        <h2>{savingFinalScore ? 'Saving Score...' : `Revealing Round ${currentRound}...`}</h2>
+        <h2>{savingFinalScore ? 'Analyzing Performance...' : 'Grand Calibration Reveal'}</h2>
         <p className="reveal-subtitle">
-          {savingFinalScore ? 'Uploading to leaderboard' : 'Fetching community distribution data'}
+          {savingFinalScore ? 'Calculating rolling profile weights...' : 'Sit back and inspect the community curves!'}
         </p>
       </div>
       
@@ -494,8 +631,8 @@ How well do YOU know what you know? Play on Reddit!`;
       
       <div className="reveal-overlay-hud">
         {revealContinueVisible && (
-          <button onClick={handleRevealContinue} className="btn btn-primary btn-large">
-            {currentRound < 3 ? 'Continue to Next Round' : 'Finish & View Results'}
+          <button onClick={handleRevealContinue} className="btn btn-primary btn-large animate-pulse">
+            Continue to Results Summary
           </button>
         )}
       </div>
@@ -528,9 +665,10 @@ How well do YOU know what you know? Play on Reddit!`;
                 </span>
               </div>
               <div className="scores-list">
-                {[0, 1, 2].map((idx) => {
+                {[0, 1, 2, 3, 4].map((idx) => {
                   const roundNum = idx + 1;
-                  const isEst = roundNum < 3;
+                  const categoryName = puzzle?.rounds[idx]?.category || '';
+                  const isEst = puzzle?.rounds[idx]?.type === 'estimation';
                   const sc = roundScores[idx] ?? 0;
                   const st = roundStars[idx] ?? 3;
                   const acc = roundAccuracies[idx];
@@ -545,7 +683,7 @@ How well do YOU know what you know? Play on Reddit!`;
                   return (
                     <div key={idx} className="score-row-item">
                       <div className="score-row-label">
-                        Round {roundNum} ({isEst ? 'Estimation' : 'True/False'})
+                        Round {roundNum} ({categoryName.toUpperCase()})
                       </div>
                       <div className="score-row-detail">
                         <span className="score-row-stars">
@@ -588,7 +726,7 @@ How well do YOU know what you know? Play on Reddit!`;
 
             <div className="card share-card">
               <h2>Share Result</h2>
-              <p>Paste your mathGauge score card in the comments to challenge other players!</p>
+              <p>Paste your Credence score card in the comments to challenge other players!</p>
               <textarea
                 className="share-textarea"
                 value={getShareText()}

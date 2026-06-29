@@ -1,6 +1,6 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
-  "name": "mathgauge",
+  "name": "credence",
   "post": {
     "dir": "dist/client",
     "entrypoints": {
@@ -9,9 +9,6 @@
         "entry": "splash.html"
       },
       "game": {
-        "entry": "game.html"
-      },
-      "gameReact": {
         "entry": "game-react.html"
       }
     }
@@ -24,7 +21,7 @@
     "items": [
       {
         "label": "Create a new post",
-        "description": "mathGauge - Daily Math Intuition Game",
+        "description": "Credence - Daily Intuition Game",
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/post-create"
@@ -57,6 +54,6 @@
     "dev": "vite build --watch"
   },
   "dev": {
-    "subreddit": "mathgauge_dev"
+    "subreddit": "credence_dev"
   }
 }

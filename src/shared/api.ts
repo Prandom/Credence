@@ -1,15 +1,18 @@
 export type RoundType = 'estimation' | 'proof_or_bluff';
 
+export type QuestionCategory = 'math' | 'history' | 'science' | 'geography' | 'myth_or_fact';
+
 export type Question = {
   type: RoundType;
   question: string;
+  category: QuestionCategory;
+  answer?: number | boolean;
+  explanation?: string;
 };
 
 export type DailyPuzzle = {
   date: string;
-  round1: Question;
-  round2: Question;
-  round3: Question;
+  rounds: Question[];
 };
 
 export type UserProfile = {
@@ -38,22 +41,22 @@ export type InitResponse = {
 };
 
 export type SubmitRoundRequest = {
-  roundNum: 1 | 2 | 3;
+  roundNum: number; // 1 to 5
   guess: string; // number string or 'true'/'false'
   stars: number; // 1-5
 };
 
 export type SubmitRoundResponse = {
-  roundNum: 1 | 2 | 3;
+  roundNum: number;
   score: number;
   accuracy?: number; // for estimation
   isCorrect?: boolean; // for proof_or_bluff
 };
 
 export type FinishGameRequest = {
-  scores: [number, number, number]; // scores for round 1, 2, 3
-  stars: [number, number, number]; // stars for round 1, 2, 3
-  accuracies: [number, number, boolean]; // accuracy/correct flags for round 1, 2, 3
+  scores: number[]; // scores for rounds 1-5
+  stars: number[]; // stars for rounds 1-5
+  accuracies: (number | boolean)[]; // accuracy/correct flags for rounds 1-5
 };
 
 export type FinishGameResponse = {
@@ -79,9 +82,7 @@ export type BinaryDistribution = {
 
 export type DailyResultsResponse = {
   date: string;
-  round1: EstimationDistribution;
-  round2: EstimationDistribution;
-  round3: BinaryDistribution;
+  rounds: (EstimationDistribution | BinaryDistribution)[];
 };
 
 export type LeaderboardEntry = {

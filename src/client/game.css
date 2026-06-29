@@ -948,3 +948,225 @@ body {
   color: var(--text-secondary);
   padding: 30px 0;
 }
+
+/* ==========================================================================
+   Credence 5-Round & Spacing Refactoring (Component 7)
+   ========================================================================== */
+
+/* Overrides for cleaner spacing and layout breathing room */
+.screen-panel {
+  padding-top: 15px;
+  gap: 25px; /* Adds consistent spacing between components */
+}
+
+/* Card sizing updates */
+.card {
+  padding: 40px 32px !important;
+  border-radius: 20px !important;
+  margin-bottom: 30px !important;
+}
+
+@media (max-width: 600px) {
+  .card {
+    padding: 24px 20px !important;
+    border-radius: 16px !important;
+  }
+}
+
+/* Status Card spacing */
+.status-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px; /* Distinct gap between image/text/button */
+  padding: 48px 36px !important;
+}
+
+.status-card h2 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+
+.status-card p {
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.status-card .btn {
+  margin-top: 15px;
+}
+
+/* Category highlights */
+.cat-highlight {
+  color: var(--color-primary);
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+/* Interactive elements separation */
+.question-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 28px; /* Adds space between question text, input mode, confidence stars, and submit button */
+}
+
+.text-input {
+  margin-top: 8px;
+  padding: 14px 18px !important; /* Larger text inputs */
+  font-size: 16px !important;
+}
+
+/* Inline feedback card styling */
+.feedback-card {
+  max-width: 550px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: linear-gradient(135deg, rgba(17, 24, 39, 0.8) 0%, rgba(8, 12, 20, 0.9) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  padding: 44px 36px !important;
+  gap: 20px;
+}
+
+.feedback-badge-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.05);
+}
+
+.feedback-icon {
+  font-size: 44px;
+}
+
+.feedback-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.feedback-details-grid {
+  display: flex;
+  width: 100%;
+  gap: 16px;
+  margin: 10px 0;
+}
+
+.detail-box {
+  flex: 1;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.detail-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-secondary);
+}
+
+.detail-val {
+  font-family: 'Outfit', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.feedback-score-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 14px 20px;
+  border-radius: 12px;
+  margin: 5px 0;
+}
+
+.score-lbl {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: var(--text-secondary);
+}
+
+.score-val {
+  font-family: 'Outfit', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.score-val.pos {
+  color: var(--color-success);
+  text-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+}
+
+.score-val.neg {
+  color: var(--color-error);
+  text-shadow: 0 0 10px rgba(255, 51, 102, 0.3);
+}
+
+.feedback-explanation {
+  width: 100%;
+  text-align: left;
+  background: rgba(0, 0, 0, 0.2);
+  border-left: 3px solid var(--color-primary);
+  padding: 16px;
+  border-radius: 0 12px 12px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.feedback-explanation strong {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--color-primary);
+  margin-bottom: 6px;
+}
+
+.feedback-countdown-bar {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 15px;
+  letter-spacing: 0.5px;
+}
+
+/* Animations */
+.animate-pop {
+  animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.92) translateY(12px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.animate-pulse {
+  animation: pulseButton 2s infinite ease-in-out;
+}
+
+@keyframes pulseButton {
+  0% { box-shadow: 0 0 0 0 rgba(0, 240, 255, 0.4); }
+  70% { box-shadow: 0 0 0 10px rgba(0, 240, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 240, 255, 0); }
+}

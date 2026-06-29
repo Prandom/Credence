@@ -27,9 +27,11 @@ describe('API Routes Integration Tests', () => {
     expect(res.status).toBe(200);
     const data = await res.json();
     expect(data.date).toBeDefined();
-    expect(data.round1.question).toBeDefined();
-    expect(data.round1.type).toBe('estimation');
-    expect(data.round1.answer).toBeUndefined();
+    expect(data.rounds).toBeDefined();
+    expect(data.rounds).toHaveLength(5);
+    expect(data.rounds[0].question).toBeDefined();
+    expect(data.rounds[0].type).toBe('estimation');
+    expect(data.rounds[0].answer).toBeUndefined(); // Verify answers are not leaked to client!
   });
 
   it('POST /submit-round returns calculated scores', async () => {
@@ -63,9 +65,9 @@ describe('API Routes Integration Tests', () => {
     ]));
 
     const payload = {
-      scores: [80, 80, 100],
-      stars: [5, 5, 5],
-      accuracies: [80, 80, true],
+      scores: [80, 80, 80, 80, 100],
+      stars: [5, 5, 5, 5, 5],
+      accuracies: [80, 80, 80, 80, true],
     };
 
     const res = await api.request('/finish-game', {
@@ -75,8 +77,8 @@ describe('API Routes Integration Tests', () => {
     });
     expect(res.status).toBe(200);
     const data = await res.json();
-    expect(data.totalScore).toBe(260);
-    expect(data.profile.totalRoundsPlayed).toBe(3);
+    expect(data.totalScore).toBe(420);
+    expect(data.profile.totalRoundsPlayed).toBe(5);
   });
 
   it('GET /leaderboard returns sorted ranks', async () => {

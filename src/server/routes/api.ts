@@ -29,13 +29,12 @@ type FullQuestion = {
   question: string;
   answer: number | boolean;
   explanation: string;
+  category: 'math' | 'history' | 'science' | 'geography' | 'myth_or_fact';
 };
 
 type FullPuzzle = {
   date: string;
-  round1: FullQuestion;
-  round2: FullQuestion;
-  round3: FullQuestion;
+  rounds: FullQuestion[];
 };
 
 const puzzles = puzzlesData as Record<string, FullPuzzle>;
@@ -90,31 +89,37 @@ async function getUserProfile(userId: string, username: string): Promise<UserPro
 
 // Helper to fetch or fallback to a puzzle
 function getTodayPuzzle(dateStr: string): DailyPuzzle {
-  let puzzle = puzzles[dateStr] as FullPuzzle | undefined;
-  if (!puzzle) {
-    // Fallback to the first puzzle in puzzles.json if today is not pre-authored
-    const keys = Object.keys(puzzles);
-    const fallbackKey = keys[0] ?? '';
-    puzzle = puzzles[fallbackKey] as FullPuzzle;
-  }
+  const keys = Object.keys(puzzles).sort();
+  const launchDate = '2026-06-24';
+  const d1 = new Date(dateStr);
+  const d2 = new Date(launchDate);
+  const diffTime = d1.getTime() - d2.getTime();
+  const dayCount = Math.max(0, Math.floor(diffTime / (1000 * 60 * 60 * 24)));
+  const puzzleIndex = dayCount % keys.length;
+  const puzzleKey = keys[puzzleIndex] || keys[0] || '';
+  const puzzle = puzzles[puzzleKey] as FullPuzzle;
   
   return {
     date: puzzle.date,
-    round1: { type: puzzle.round1.type, question: puzzle.round1.question },
-    round2: { type: puzzle.round2.type, question: puzzle.round2.question },
-    round3: { type: puzzle.round3.type, question: puzzle.round3.question }
+    rounds: puzzle.rounds.map(r => ({
+      type: r.type,
+      question: r.question,
+      category: r.category
+    }))
   };
 }
 
 // Get the actual answers for today's puzzle (server-only verification)
 function getTodayPuzzleFull(dateStr: string): FullPuzzle {
-  let puzzle = puzzles[dateStr] as FullPuzzle | undefined;
-  if (!puzzle) {
-    const keys = Object.keys(puzzles);
-    const fallbackKey = keys[0] ?? '';
-    puzzle = puzzles[fallbackKey] as FullPuzzle;
-  }
-  return puzzle;
+  const keys = Object.keys(puzzles).sort();
+  const launchDate = '2026-06-24';
+  const d1 = new Date(dateStr);
+  const d2 = new Date(launchDate);
+  const diffTime = d1.getTime() - d2.getTime();
+  const dayCount = Math.max(0, Math.floor(diffTime / (1000 * 60 * 60 * 24)));
+  const puzzleIndex = dayCount % keys.length;
+  const puzzleKey = keys[puzzleIndex] || keys[0] || '';
+  return puzzles[puzzleKey] as FullPuzzle;
 }
 
 // 1. App Initialization Endpoint
@@ -175,12 +180,11 @@ api.post('/submit-round', async (c) => {
   const today = getTodayDateStr();
   const puzzleFull = getTodayPuzzleFull(today);
   
-  let roundKey: 'round1' | 'round2' | 'round3';
-  if (body.roundNum === 1) roundKey = 'round1';
-  else if (body.roundNum === 2) roundKey = 'round2';
-  else roundKey = 'round3';
+  const roundData = puzzleFull.rounds[body.roundNum - 1];
+  if (!roundData) {
+    return c.json({ error: 'Invalid round number' }, 400);
+  }
 
-  const roundData = puzzleFull[roundKey];
   const response: SubmitRoundResponse = { roundNum: body.roundNum, score: 0 };
 
   if (roundData.type === 'estimation') {
@@ -193,7 +197,6 @@ api.post('/submit-round', async (c) => {
     response.score = score;
 
     // Save guess in Redis sorted set for distribution curves
-    // Member is username, score is the guess
     const guessesKey = `guesses:${today}:${body.roundNum}`;
     await redis.zAdd(guessesKey, { member: username, score: guessNum });
   } else {
@@ -205,9 +208,8 @@ api.post('/submit-round', async (c) => {
     response.isCorrect = isCorrect;
     response.score = score;
 
-    // Save vote and confidence to Redis hash
-    // key: votes:{date}:{true|false}, field: userId, value: stars
-    const voteKey = `votes:${today}:${userVote ? 'true' : 'false'}`;
+    // Save vote and confidence to Redis hash with roundNum in the key to prevent collisions
+    const voteKey = `votes:${today}:${body.roundNum}:${userVote ? 'true' : 'false'}`;
     await redis.hSet(voteKey, { [userId]: body.stars.toString() });
   }
 
@@ -226,6 +228,7 @@ api.post('/finish-game', async (c) => {
   const body = await c.req.json<FinishGameRequest>();
   const today = getTodayDateStr();
   const yesterday = getYesterdayDateStr();
+  const puzzleFull = getTodayPuzzleFull(today);
 
   // Fetch current user details
   const profileKey = `user:profile:${userId}`;
@@ -247,11 +250,11 @@ api.post('/finish-game', async (c) => {
     streak = 1;
   }
 
-  // Update rolling stats across all 3 rounds
-  for (let i = 0; i < 3; i++) {
+  // Update rolling stats across all rounds dynamically
+  for (let i = 0; i < body.scores.length; i++) {
     const stars = body.stars[i] ?? 3;
     const accuracyOrCorrect = body.accuracies[i] ?? 0;
-    const roundType: 'estimation' | 'proof_or_bluff' = i < 2 ? 'estimation' : 'proof_or_bluff';
+    const roundType = puzzleFull.rounds[i]?.type || 'estimation';
 
     const result = updateCalibrationStats(
       currentTotalRounds,
@@ -332,12 +335,10 @@ api.get('/results', async (c) => {
   const today = getTodayDateStr();
   const puzzle = getTodayPuzzleFull(today);
 
-  // 1. Round 1 and Round 2 Distributions
-  const getEstimationDist = async (roundNum: 1 | 2, actual: number): Promise<EstimationDistribution> => {
+  // 1. Estimation Distributions
+  const getEstimationDist = async (roundNum: number, actual: number): Promise<EstimationDistribution> => {
     const key = `guesses:${today}:${roundNum}`;
     
-    // Devvit zRange returns members as array of strings, or ZMember objects if options.by is score.
-    // Let's use by: 'score' to get all guess scores
     let range: { member: string; score: number }[] = [];
     try {
       range = (await redis.zRange(key, '-inf', '+inf', { by: 'score' })) as { member: string; score: number }[];
@@ -359,7 +360,6 @@ api.get('/results', async (c) => {
     // Compute percentile
     let percentile = 50; // Default
     if (guesses.length > 0) {
-      // Accuracy comparison - we want percentile based on how close their log-distance is
       const userAccuracy = calculateEstimationAccuracy(userGuess, actual);
       const higherAccuracyCount = guesses.filter(g => calculateEstimationAccuracy(g, actual) < userAccuracy).length;
       percentile = Math.round((higherAccuracyCount / guesses.length) * 100);
@@ -373,10 +373,10 @@ api.get('/results', async (c) => {
     };
   };
 
-  // 2. Round 3 Binary Distribution
-  const getBinaryDist = async (actual: boolean): Promise<BinaryDistribution> => {
-    const trueVotes = await redis.hGetAll(`votes:${today}:true`) || {};
-    const falseVotes = await redis.hGetAll(`votes:${today}:false`) || {};
+  // 2. Binary Distributions
+  const getBinaryDist = async (roundNum: number, actual: boolean): Promise<BinaryDistribution> => {
+    const trueVotes = await redis.hGetAll(`votes:${today}:${roundNum}:true`) || {};
+    const falseVotes = await redis.hGetAll(`votes:${today}:${roundNum}:false`) || {};
 
     const trueCount = Object.keys(trueVotes).length;
     const falseCount = Object.keys(falseVotes).length;
@@ -404,17 +404,20 @@ api.get('/results', async (c) => {
     };
   };
 
-  const [round1, round2, round3] = await Promise.all([
-    getEstimationDist(1, puzzle.round1.answer as number),
-    getEstimationDist(2, puzzle.round2.answer as number),
-    getBinaryDist(puzzle.round3.answer as boolean)
-  ]);
+  const roundsDist = await Promise.all(
+    puzzle.rounds.map((r, idx) => {
+      const roundNum = idx + 1;
+      if (r.type === 'estimation') {
+        return getEstimationDist(roundNum, r.answer as number);
+      } else {
+        return getBinaryDist(roundNum, r.answer as boolean);
+      }
+    })
+  );
 
   return c.json<DailyResultsResponse>({
     date: today,
-    round1,
-    round2,
-    round3
+    rounds: roundsDist
   });
 });
 
