@@ -1,5 +1,5 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
-import { devvitMocks, mockRedisStore, mockRedisHashes, resetMocks } from './devvitMocks';
+import { devvitMocks, mockRedisHashes, resetMocks } from './devvitMocks';
 
 // Mock Devvit before importing the API router
 vi.mock('@devvit/web/server', () => devvitMocks);

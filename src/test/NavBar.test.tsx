@@ -10,7 +10,8 @@ const mockProfile: UserProfile = {
   oci: 4,
   badge: '🔵',
   tier: 'Sharp',
-  totalRoundsPlayed: 15
+  totalRoundsPlayed: 15,
+  lastPlayedDate: null
 };
 
 describe('NavBar Component', () => {
