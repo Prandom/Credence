@@ -4,10 +4,16 @@ updates:
   - package-ecosystem: "npm"
     directory: "/" # Location of your package.json and package-lock.json
     schedule:
-      interval: "cron"
-      cronjob: "0 17 * * 1,2" # At 5pm on Monday and Tuesday - https://crontab.guru/
-      timezone: "America/New_York"
+      interval: "weekly"
+      day: "monday"
+      time: "10:00"
+      timezone: "Asia/Kolkata"
     open-pull-requests-limit: 10 # Optional: prevents PR spam by limiting active updates
+    
+    # Reference the GitHub packages npm registry
+    registries:
+      - github-npm
+      
     ignore:
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
@@ -29,3 +35,10 @@ updates:
         patterns:
           - "tailwindcss"
           - "@tailwindcss/*"
+
+# Register the private GitHub Packages npm registry
+registries:
+  github-npm:
+    type: npm-registry
+    url: https://npm.pkg.github.com
+    token: ${{secrets.GITHUB_TOKEN}}
