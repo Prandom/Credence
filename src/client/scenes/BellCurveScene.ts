@@ -31,8 +31,8 @@ export class BellCurveScene extends Scene {
 
     const padding = 80;
     const graphWidth = width - padding * 2;
-    const graphHeight = height * 0.45;
-    const graphBottom = height * 0.65;
+    const graphHeight = height * 0.40;
+    const graphBottom = height * 0.70;
 
     // Draw graph axis
     const graphics = this.add.graphics();
@@ -89,7 +89,7 @@ export class BellCurveScene extends Scene {
     });
 
     // Label for Graph Title
-    this.add.text(width / 2, height * 0.15, 'COMMUNITY CALIBRATION CURVE', {
+    this.add.text(width / 2, height * 0.08, 'COMMUNITY CALIBRATION CURVE', {
       fontFamily: 'Outfit, Inter, system-ui, sans-serif',
       fontSize: '18px',
       color: '#00f0ff',

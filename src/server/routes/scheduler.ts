@@ -5,7 +5,7 @@ export const scheduler = new Hono();
 
 scheduler.post('/daily-post', async (c) => {
   try {
-    console.log('[Scheduler] Running daily mathGauge post creation...');
+    console.log('[Scheduler] Running daily Credence post creation...');
     const post = await createPost();
     console.log(`[Scheduler] Daily post successfully created! ID: ${post.id}`);
     

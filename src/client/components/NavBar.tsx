@@ -9,7 +9,7 @@ export function NavBar({ profile }: NavBarProps) {
     <header id="navbar">
       <div className="nav-brand">
         <span className="logo-emoji">🧠</span>
-        <span className="brand-title">mathGauge</span>
+        <span className="brand-title">Credence</span>
       </div>
       {profile && (
         <div className="nav-profile-summary">

@@ -51,6 +51,8 @@ export type SubmitRoundResponse = {
   score: number;
   accuracy?: number; // for estimation
   isCorrect?: boolean; // for proof_or_bluff
+  answer?: number | boolean;
+  explanation?: string;
 };
 
 export type FinishGameRequest = {

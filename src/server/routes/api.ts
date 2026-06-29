@@ -185,7 +185,12 @@ api.post('/submit-round', async (c) => {
     return c.json({ error: 'Invalid round number' }, 400);
   }
 
-  const response: SubmitRoundResponse = { roundNum: body.roundNum, score: 0 };
+  const response: SubmitRoundResponse = {
+    roundNum: body.roundNum,
+    score: 0,
+    answer: roundData.answer,
+    explanation: roundData.explanation
+  };
 
   if (roundData.type === 'estimation') {
     const guessNum = parseFloat(body.guess) || 0;
@@ -551,6 +556,35 @@ api.post('/contribute/vote', async (c) => {
     const score = body.dir === 'up' ? 1 : -1;
     await redis.zAdd(voteKey, { member: userId, score });
   }
+
+  return c.json({ status: 'success' });
+});
+
+api.post('/reset-today', async (c) => {
+  const { userId } = context;
+  const username = (await reddit.getCurrentUsername()) || 'anonymous';
+  if (!userId) {
+    return c.json({ error: 'User ID missing' }, 400);
+  }
+
+  const today = getTodayDateStr();
+
+  // Reset played status and leaderboard entry
+  await redis.set(`played:${today}:${userId}`, 'false');
+  await redis.zRem(`leaderboard:${today}`, [username]);
+
+  // Clean round entries so user doesn't double-register score/guess data
+  for (let r = 1; r <= 5; r++) {
+    await redis.zRem(`guesses:${today}:${r}`, [username]);
+  }
+
+  // Clear today-results hash by overwriting it with empty values
+  await redis.hSet(`user:today-results:${today}:${userId}`, {
+    scores: '[]',
+    stars: '[]',
+    accuracies: '[]',
+    totalScore: '0'
+  });
 
   return c.json({ status: 'success' });
 });

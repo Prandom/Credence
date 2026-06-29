@@ -13,7 +13,7 @@ export const resetMocks = () => {
 export const devvitMocks = {
   context: {
     userId: 't2_testuser',
-    subredditName: 'mathgauge_dev',
+    subredditName: 'play_credence_dev',
   },
   reddit: {
     getCurrentUsername: vi.fn(async () => 'test_user_name'),

@@ -17,7 +17,7 @@ const mockProfile: UserProfile = {
 describe('NavBar Component', () => {
   it('renders the brand title', () => {
     render(<NavBar profile={null} />);
-    expect(screen.getByText('mathGauge')).toBeDefined();
+    expect(screen.getByText('Credence')).toBeDefined();
   });
 
   it('hides profile HUD summaries when profile is null', () => {

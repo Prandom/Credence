@@ -1,6 +1,6 @@
 {
   "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
-  "name": "credence",
+  "name": "play-credence",
   "post": {
     "dir": "dist/client",
     "entrypoints": {
@@ -54,6 +54,6 @@
     "dev": "vite build --watch"
   },
   "dev": {
-    "subreddit": "credence_dev"
+    "subreddit": "play_credence_dev"
   }
 }

@@ -211,9 +211,9 @@
       },
       {
         "type": "estimation",
-        "question": "In what year was the United States Declaration of Independence signed?",
-        "answer": 1776,
-        "explanation": "The Declaration of Independence was approved by the Continental Congress on July 4, 1776.",
+        "question": "In what year did the historic first human spaceflight by Yuri Gagarin take place?",
+        "answer": 1961,
+        "explanation": "Soviet cosmonaut Yuri Gagarin became the first human in space when Vostok 1 completed a single orbit of Earth in 1961.",
         "category": "history"
       },
       {

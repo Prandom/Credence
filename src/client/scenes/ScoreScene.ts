@@ -29,7 +29,7 @@ export class ScoreScene extends Scene {
     ring.setStrokeStyle(3, isPositive ? 0x00ff88 : 0xff3366, 0.4);
 
     // Points text label
-    this.add.text(width / 2, height / 2 - 80, 'ROUND SCORE', {
+    this.add.text(width / 2, height / 2 - 80, 'TOTAL SCORE', {
       fontFamily: 'Outfit, Inter, system-ui, sans-serif',
       fontSize: '20px',
       color: '#a0a0a0',

@@ -18,8 +18,10 @@ import type {
 
 export function App() {
   // Navigation / screen states
-  const [screen, setScreen] = useState<'loading' | 'start' | 'played' | 'round' | 'reveal' | 'results'>('loading');
+  const [screen, setScreen] = useState<'loading' | 'start' | 'played' | 'round' | 'round5split' | 'reveal' | 'results'>('loading');
   const [activeTab, setActiveTab] = useState<'leaderboard' | 'contribute'>('leaderboard');
+  const [leaderboardDataState, setLeaderboardDataState] = useState<LeaderboardResponse | null>(null);
+  const [splitScreenContinueVisible, setSplitScreenContinueVisible] = useState(false);
 
   // Backend Caches
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -70,7 +72,10 @@ export function App() {
     let active = true;
     async function initData() {
       try {
-        const res = await fetch('/api/init');
+        const [res, puzzleRes] = await Promise.all([
+          fetch('/api/init'),
+          fetch('/api/puzzle')
+        ]);
         if (!res.ok) throw new Error('API error');
         const initData = (await res.json()) as InitResponse;
         
@@ -92,8 +97,6 @@ export function App() {
           }
         }
 
-        // Fetch puzzle configuration
-        const puzzleRes = await fetch('/api/puzzle');
         if (puzzleRes.ok && active) {
           const p = (await puzzleRes.json()) as DailyPuzzle;
           setPuzzle(p);
@@ -240,8 +243,8 @@ export function App() {
         accuracy: submitResult.accuracy,
         isCorrect: submitResult.isCorrect,
         guess: question.type === 'proof_or_bluff' ? (val === 'true' ? 'TRUE' : 'FALSE') : val,
-        actual: question.type === 'proof_or_bluff' ? (question.answer === true ? 'TRUE' : 'FALSE') : (question.answer?.toString() ?? ''),
-        explanation: question.explanation || '',
+        actual: question.type === 'proof_or_bluff' ? (submitResult.answer === true ? 'TRUE' : 'FALSE') : (submitResult.answer?.toString() ?? ''),
+        explanation: submitResult.explanation || '',
         countdown: 5
       });
     } catch (err) {
@@ -263,8 +266,8 @@ export function App() {
       setScreen('round');
       startTimer();
     } else {
-      // Game ended. Save final results and enter reveal screen
-      setScreen('reveal');
+      // Game ended. Transition to intermediate SplitBarScene screen
+      setScreen('round5split');
       setSavingFinalScore(true);
       
       try {
@@ -291,17 +294,19 @@ export function App() {
         setTotalScore(finishResult.totalScore);
         setHasPlayedToday(true);
 
-        // Fetch daily distributions & leaderboard for Phaser curve
-        const resultsRes = await fetch('/api/results');
+        // Fetch daily distributions & leaderboard concurrently
+        const [resultsRes, lbRes] = await Promise.all([
+          fetch('/api/results'),
+          fetch('/api/leaderboard')
+        ]);
         const resultsData = resultsRes.ok ? (await resultsRes.json()) as DailyResultsResponse : null;
-
-        const lbRes = await fetch('/api/leaderboard');
         const lbData = lbRes.ok ? (await lbRes.json()) as LeaderboardResponse : null;
 
+        setLeaderboardDataState(lbData);
         setSavingFinalScore(false);
 
-        // Play the unified Phaser sequence
-        void playPhaserSequence(finishResult.totalScore, resultsData, lbData);
+        // Play intermediate SplitBarScene right after round 5 ends
+        void playSplitBarSequence(resultsData);
       } catch (err) {
         console.error(err);
         showToast({ text: 'Failed to save score. Please try again.' });
@@ -310,10 +315,32 @@ export function App() {
     }
   };
 
-  // --------------------------------------------------
-  // Play linear Phaser sequence on reveal screen
-  // --------------------------------------------------
-  const playPhaserSequence = (score: number, results: DailyResultsResponse | null, lb: LeaderboardResponse | null) => {
+  const playSplitBarSequence = (results: DailyResultsResponse | null) => {
+    setSplitScreenContinueVisible(false);
+    const gameInstance = initPhaser();
+    const binaryDist = results?.rounds[4] || {
+      trueCount: 50,
+      falseCount: 50,
+      trueConfidenceAvg: 3,
+      falseConfidenceAvg: 3,
+      actual: true,
+      userAnswer: true
+    };
+    gameInstance.scene.start('SplitBarScene', binaryDist);
+    
+    // Allow continue to final grand reveal after 5 seconds
+    setTimeout(() => {
+      setSplitScreenContinueVisible(true);
+    }, 5000);
+  };
+
+  const handleSplitContinue = () => {
+    stopAllPhaserScenes();
+    setScreen('reveal');
+    void playRevealSequence(totalScore, leaderboardDataState);
+  };
+
+  const playRevealSequence = (score: number, lb: LeaderboardResponse | null) => {
     setRevealContinueVisible(false);
     const gameInstance = initPhaser();
 
@@ -334,29 +361,43 @@ export function App() {
       });
     }, 4500);
 
-    // Scene 3: Wait 9 seconds, then transition to SplitBarScene (plots Round 5 split)
-    setTimeout(() => {
-      gameInstance.scene.stop('BellCurveScene');
-      const binaryDist = results?.rounds[4] || {
-        trueCount: 50,
-        falseCount: 50,
-        trueConfidenceAvg: 3,
-        falseConfidenceAvg: 3,
-        actual: true,
-        userAnswer: true
-      };
-      gameInstance.scene.start('SplitBarScene', binaryDist);
-    }, 9000);
-
-    // Step 4: After 13 seconds, show the continue button to let player view results board
+    // After 9 seconds, show the continue button to let player view results board
     setTimeout(() => {
       setRevealContinueVisible(true);
-    }, 13000);
+    }, 9000);
   };
 
   const handleRevealContinue = () => {
     stopAllPhaserScenes();
     setScreen('results');
+  };
+
+  const handleResetSession = async () => {
+    try {
+      const res = await fetch('/api/reset-today', { method: 'POST' });
+      if (!res.ok) throw new Error();
+      showToast({ text: "Session reset. Let's play again!" });
+      
+      // Reset all client state
+      setGuess('');
+      setBinaryGuess(null);
+      setStars(3);
+      setRoundScores([]);
+      setRoundStars([]);
+      setRoundAccuracies([]);
+      setRoundGuesses([]);
+      setTotalScore(0);
+      setLeaderboardDataState(null);
+      setRevealContinueVisible(false);
+      setSplitScreenContinueVisible(false);
+      setHasPlayedToday(false);
+      
+      // Go to start screen
+      setScreen('start');
+    } catch (err) {
+      console.error(err);
+      showToast({ text: 'Failed to reset session.' });
+    }
   };
 
   // --------------------------------------------------
@@ -542,7 +583,7 @@ How well do YOU know what you know? Play on Reddit!`;
             </div>
 
             <div className="feedback-countdown-bar">
-              Next round starts in <strong>{roundFeedback.countdown}s</strong>...
+              {roundFeedback.roundNum === 5 ? 'Results in' : 'Next round starts in'} <strong>{roundFeedback.countdown}s</strong>...
             </div>
           </div>
         </div>
@@ -617,27 +658,7 @@ How well do YOU know what you know? Play on Reddit!`;
     );
   };
 
-  const renderReveal = () => (
-    <div className="screen-panel">
-      <div className="reveal-header">
-        <h2>{savingFinalScore ? 'Analyzing Performance...' : 'Grand Calibration Reveal'}</h2>
-        <p className="reveal-subtitle">
-          {savingFinalScore ? 'Calculating rolling profile weights...' : 'Sit back and inspect the community curves!'}
-        </p>
-      </div>
-      
-      {/* Phaser Canvas container */}
-      <div id="game-container" style={{ display: savingFinalScore ? 'none' : 'block' }}></div>
-      
-      <div className="reveal-overlay-hud">
-        {revealContinueVisible && (
-          <button onClick={handleRevealContinue} className="btn btn-primary btn-large animate-pulse">
-            Continue to Results Summary
-          </button>
-        )}
-      </div>
-    </div>
-  );
+
 
   const renderResults = () => {
     if (!profile) return null;
@@ -732,9 +753,14 @@ How well do YOU know what you know? Play on Reddit!`;
                 value={getShareText()}
                 readOnly
               />
-              <button onClick={handleCopyCard} className="btn btn-secondary">
-                {copyFeedback}
-              </button>
+              <div style={{ display: 'flex', gap: '12px', marginTop: '12px' }}>
+                <button onClick={handleCopyCard} className="btn btn-secondary" style={{ flex: 1 }}>
+                  {copyFeedback}
+                </button>
+                <button onClick={handleResetSession} className="btn btn-secondary" style={{ flex: 1, borderColor: 'var(--color-error)' }}>
+                  🔄 Retest Today
+                </button>
+              </div>
             </div>
           </div>
 
@@ -777,7 +803,34 @@ How well do YOU know what you know? Play on Reddit!`;
         {screen === 'start' && renderStart()}
         {screen === 'played' && renderPlayed()}
         {screen === 'round' && renderRound()}
-        {screen === 'reveal' && renderReveal()}
+        {(screen === 'round5split' || screen === 'reveal') && (
+          <div className="screen-panel">
+            <div className="reveal-header">
+              <h2>{screen === 'round5split' ? 'Round 5: Community Vote Split' : (savingFinalScore ? 'Analyzing Performance...' : 'Grand Calibration Reveal')}</h2>
+              <p className="reveal-subtitle">
+                {screen === 'round5split' 
+                  ? (savingFinalScore ? 'Saving final score...' : 'See how the community voted on the Myth/Fact statement!') 
+                  : (savingFinalScore ? 'Calculating rolling profile weights...' : 'Sit back and inspect the community curves!')}
+              </p>
+            </div>
+            
+            {/* Phaser Canvas container - kept mounted continuously */}
+            <div id="game-container" style={{ display: savingFinalScore ? 'none' : 'block' }}></div>
+            
+            <div className="reveal-overlay-hud">
+              {screen === 'round5split' && splitScreenContinueVisible && (
+                <button onClick={handleSplitContinue} className="btn btn-primary btn-large animate-pulse">
+                  Continue to Grand Calibration Reveal
+                </button>
+              )}
+              {screen === 'reveal' && revealContinueVisible && (
+                <button onClick={handleRevealContinue} className="btn btn-primary btn-large animate-pulse">
+                  Continue to Results Summary
+                </button>
+              )}
+            </div>
+          </div>
+        )}
         {screen === 'results' && renderResults()}
       </main>
     </div>
