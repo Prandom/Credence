@@ -2,18 +2,13 @@
 version: 2
 updates:
   - package-ecosystem: "npm"
-    directory: "/" # Location of your package.json and package-lock.json
+    directory: "/"
     schedule:
       interval: "weekly"
       day: "monday"
       time: "10:00"
       timezone: "Asia/Kolkata"
-    open-pull-requests-limit: 10 # Optional: prevents PR spam by limiting active updates
-    
-    # Reference the GitHub packages npm registry
-    registries:
-      - github-npm
-      
+    open-pull-requests-limit: 10
     ignore:
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
@@ -35,10 +30,3 @@ updates:
         patterns:
           - "tailwindcss"
           - "@tailwindcss/*"
-
-# Register the private GitHub Packages npm registry
-registries:
-  github-npm:
-    type: npm-registry
-    url: https://npm.pkg.github.com
-    token: ${{secrets.GITHUB_TOKEN}}
