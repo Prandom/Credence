@@ -326,6 +326,7 @@ export function App() {
       actual: true,
       userAnswer: true
     };
+    gameInstance.scene.stop('Preloader');
     gameInstance.scene.start('SplitBarScene', binaryDist);
     
     // Allow continue to final grand reveal after 5 seconds
@@ -344,7 +345,8 @@ export function App() {
     setRevealContinueVisible(false);
     const gameInstance = initPhaser();
 
-    // Scene 1: Start ScoreScene to roll up final total score
+    // Stop Preloader loader graphics before starting reveal sequence
+    gameInstance.scene.stop('Preloader');
     gameInstance.scene.start('ScoreScene', { score });
 
     // Scene 2: Wait 4.5 seconds, then transition to BellCurveScene
@@ -372,33 +374,6 @@ export function App() {
     setScreen('results');
   };
 
-  const handleResetSession = async () => {
-    try {
-      const res = await fetch('/api/reset-today', { method: 'POST' });
-      if (!res.ok) throw new Error();
-      showToast({ text: "Session reset. Let's play again!" });
-      
-      // Reset all client state
-      setGuess('');
-      setBinaryGuess(null);
-      setStars(3);
-      setRoundScores([]);
-      setRoundStars([]);
-      setRoundAccuracies([]);
-      setRoundGuesses([]);
-      setTotalScore(0);
-      setLeaderboardDataState(null);
-      setRevealContinueVisible(false);
-      setSplitScreenContinueVisible(false);
-      setHasPlayedToday(false);
-      
-      // Go to start screen
-      setScreen('start');
-    } catch (err) {
-      console.error(err);
-      showToast({ text: 'Failed to reset session.' });
-    }
-  };
 
   // --------------------------------------------------
   // Results view getters and actions
@@ -753,14 +728,9 @@ How well do YOU know what you know? Play on Reddit!`;
                 value={getShareText()}
                 readOnly
               />
-              <div style={{ display: 'flex', gap: '12px', marginTop: '12px' }}>
-                <button onClick={handleCopyCard} className="btn btn-secondary" style={{ flex: 1 }}>
-                  {copyFeedback}
-                </button>
-                <button onClick={handleResetSession} className="btn btn-secondary" style={{ flex: 1, borderColor: 'var(--color-error)' }}>
-                  🔄 Retest Today
-                </button>
-              </div>
+              <button onClick={handleCopyCard} className="btn btn-secondary">
+                {copyFeedback}
+              </button>
             </div>
           </div>
 

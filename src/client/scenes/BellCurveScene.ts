@@ -26,8 +26,7 @@ export class BellCurveScene extends Scene {
   create() {
     const { width, height } = this.scale;
     
-    // Set background
-    this.add.image(width / 2, height / 2, 'background');
+
 
     const padding = 80;
     const graphWidth = width - padding * 2;
@@ -39,17 +38,9 @@ export class BellCurveScene extends Scene {
     graphics.lineStyle(2, 0xffffff, 0.3);
     graphics.lineBetween(padding, graphBottom, width - padding, graphBottom); // X-axis
 
-    // Dynamic Bell Curve calculations
-    const scores = this.dataReceived.guesses && this.dataReceived.guesses.length > 0
-      ? this.dataReceived.guesses
-      : [0];
-    
-    const mean = scores.reduce((a, b) => a + b, 0) / scores.length;
-    const variance = scores.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / scores.length;
-    let standardDeviation = Math.sqrt(variance);
-
-    // Fallback standard deviation if variance is 0
-    if (standardDeviation === 0) standardDeviation = 100;
+    // Standardized Bell Curve parameters (mean = 100, standard deviation = 150)
+    const mean = 100;
+    const standardDeviation = 150;
 
     // Plot Bell Curve dynamically
     const steps = 100;

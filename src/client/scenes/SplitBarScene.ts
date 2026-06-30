@@ -30,8 +30,7 @@ export class SplitBarScene extends Scene {
   create() {
     const { width, height } = this.scale;
     
-    // Background
-    this.add.image(width / 2, height / 2, 'background');
+
 
     const totalCount = Math.max(1, this.dataReceived.trueCount + this.dataReceived.falseCount);
     const truePct = this.dataReceived.trueCount / totalCount;

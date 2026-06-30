@@ -18,8 +18,7 @@ export class ScoreScene extends Scene {
   create() {
     const { width, height } = this.scale;
     
-    // Background
-    this.add.image(width / 2, height / 2, 'background');
+
 
     const scoreVal = this.dataReceived.score;
     const isPositive = scoreVal >= 0;
