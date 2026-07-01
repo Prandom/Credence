@@ -44,3 +44,10 @@ export function stopAllPhaserScenes() {
     if (phaserGame.scene.getScene('StreakScene')) phaserGame.scene.stop('StreakScene');
   }
 }
+
+export function destroyPhaser() {
+  if (phaserGame) {
+    phaserGame.destroy(true);
+    phaserGame = null;
+  }
+}

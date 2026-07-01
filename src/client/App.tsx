@@ -3,7 +3,7 @@ import { NavBar } from './components/NavBar';
 import { ConfidenceStars } from './components/ConfidenceStars';
 import { LeaderboardTab } from './components/LeaderboardTab';
 import { ContributeTab } from './components/ContributeTab';
-import { initPhaser, stopAllPhaserScenes } from './phaserManager';
+import { initPhaser, destroyPhaser } from './phaserManager';
 import { showToast } from '@devvit/web/client';
 
 import type {
@@ -108,6 +108,7 @@ export function App() {
     void initData();
     return () => {
       active = false;
+      destroyPhaser();
     };
   }, []);
 
@@ -336,7 +337,7 @@ export function App() {
         guesses: allScores,
         actual: 0,
         userGuess: score,
-        percentile: lb?.userRank ? Math.round(100 - (lb.userRank / (lb.entries.length || 1)) * 100) : 50
+        percentile: lb?.userRank ? Math.round(100 - (lb.userRank / (lb.totalPlayers || 1)) * 100) : 50
       });
     }, 3000);
 
@@ -347,7 +348,7 @@ export function App() {
   };
 
   const handleRevealContinue = () => {
-    stopAllPhaserScenes();
+    destroyPhaser();
     setScreen('results');
   };
 

@@ -7,8 +7,14 @@
  * Formula: D = |log10(G) - log10(A)|
  * Accuracy = max(0, 100 - 50 * D)
  */
-export function calculateEstimationAccuracy(guess: number, actual: number): number {
+export function calculateEstimationAccuracy(guess: number, actual: number, category?: string): number {
   if (actual <= 0) return 0;
+  
+  if (category === 'history' || category === 'science') {
+    const errorPct = Math.abs(guess - actual) / actual;
+    const accuracy = Math.max(0, 100 - 100 * errorPct);
+    return parseFloat(accuracy.toFixed(2));
+  }
   
   // Clamp guess to prevent Math.log10(0) or negative errors
   const clampedGuess = Math.max(0.000001, guess);

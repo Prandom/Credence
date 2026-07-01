@@ -101,6 +101,7 @@ export type LeaderboardResponse = {
   date: string;
   entries: LeaderboardEntry[];
   userRank: number | null;
+  totalPlayers: number;
 };
 
 export type ContributedQuestion = {

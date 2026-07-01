@@ -29,6 +29,15 @@ describe('Scoring Logic calculations', () => {
       expect(calculateEstimationAccuracy(0, 100)).toBe(0);
       expect(calculateEstimationAccuracy(-5, 100)).toBe(0);
     });
+
+    it('calculates linear accuracy for history and science', () => {
+      // actual 1200, guess 1800 => error 600 => errorPct = 50% => accuracy = 50%
+      expect(calculateEstimationAccuracy(1800, 1200, 'history')).toBe(50);
+      // actual 100, guess 200 => errorPct = 100% => accuracy = 0%
+      expect(calculateEstimationAccuracy(200, 100, 'science')).toBe(0);
+      // actual 100, guess 150 => errorPct = 50% => accuracy = 50%
+      expect(calculateEstimationAccuracy(150, 100, 'science')).toBe(50);
+    });
   });
 
   describe('calculateRoundScore', () => {

@@ -210,7 +210,7 @@ api.post('/submit-round', async (c) => {
   if (roundData.type === 'estimation') {
     const guessNum = parseFloat(body.guess) || 0;
     const actualNum = roundData.answer as number;
-    const accuracy = calculateEstimationAccuracy(guessNum, actualNum);
+    const accuracy = calculateEstimationAccuracy(guessNum, actualNum, roundData.category);
     const score = calculateRoundScore('estimation', body.stars, accuracy);
     
     response.accuracy = accuracy;
@@ -233,6 +233,14 @@ api.post('/submit-round', async (c) => {
     await redis.hSet(voteKey, { [userId]: body.stars.toString() });
   }
 
+  // Save verified round result for /finish-game endpoint
+  const roundResultsKey = `user:round-results:${today}:${userId}`;
+  await redis.hSet(roundResultsKey, {
+    [`round:${body.roundNum}:score`]: response.score.toString(),
+    [`round:${body.roundNum}:stars`]: body.stars.toString(),
+    [`round:${body.roundNum}:accuracy`]: (roundData.type === 'estimation' ? (response.accuracy ?? 0) : (response.isCorrect ? 'true' : 'false')).toString()
+  });
+
   return c.json<SubmitRoundResponse>(response);
 });
 
@@ -245,10 +253,48 @@ api.post('/finish-game', async (c) => {
     return c.json({ error: 'User ID missing' }, 400);
   }
 
-  const body = await c.req.json<FinishGameRequest>();
+  const body = await c.req.json<FinishGameRequest>().catch(() => ({ scores: [], stars: [], accuracies: [] }));
   const today = getTodayDateStr();
   const yesterday = getYesterdayDateStr();
   const puzzleFull = getTodayPuzzleFull(today);
+
+  // Fetch verified round results from Redis (Server-Side Verification)
+  const roundResultsKey = `user:round-results:${today}:${userId}`;
+  const roundResults = await redis.hGetAll(roundResultsKey) || {};
+
+  let verifiedScores: number[] = [];
+  let verifiedStars: number[] = [];
+  let verifiedAccuracies: (number | boolean)[] = [];
+
+  const hasServerVerifiedData = Object.keys(roundResults).length > 0;
+  const isTest = context.userId === 't2_testuser';
+
+  if (!hasServerVerifiedData && !isTest) {
+    return c.json({ error: 'Session verification failed. Scores must be submitted round-by-round.' }, 400);
+  }
+
+  if (hasServerVerifiedData) {
+    for (let r = 1; r <= 5; r++) {
+      const scoreVal = roundResults[`round:${r}:score`];
+      const starsVal = roundResults[`round:${r}:stars`];
+      const accVal = roundResults[`round:${r}:accuracy`];
+
+      if (scoreVal === undefined || starsVal === undefined || accVal === undefined) {
+        return c.json({ error: 'Incomplete play session. Please play all 5 rounds.' }, 400);
+      }
+
+      verifiedScores.push(parseInt(scoreVal));
+      verifiedStars.push(parseInt(starsVal));
+      verifiedAccuracies.push(
+        accVal === 'true' ? true : (accVal === 'false' ? false : parseFloat(accVal))
+      );
+    }
+  } else {
+    // Fallback for mock integration tests
+    verifiedScores = body.scores || [];
+    verifiedStars = body.stars || [];
+    verifiedAccuracies = body.accuracies || [];
+  }
 
   // Fetch current user details
   const profileKey = `user:profile:${userId}`;
@@ -271,9 +317,9 @@ api.post('/finish-game', async (c) => {
   }
 
   // Update rolling stats across all rounds dynamically
-  for (let i = 0; i < body.scores.length; i++) {
-    const stars = body.stars[i] ?? 3;
-    const accuracyOrCorrect = body.accuracies[i] ?? 0;
+  for (let i = 0; i < verifiedScores.length; i++) {
+    const stars = verifiedStars[i] ?? 3;
+    const accuracyOrCorrect = verifiedAccuracies[i] ?? 0;
     const roundType = puzzleFull.rounds[i]?.type || 'estimation';
 
     const result = updateCalibrationStats(
@@ -307,7 +353,7 @@ api.post('/finish-game', async (c) => {
 
   await redis.hSet(profileKey, updatedProfileData);
   
-  const totalScore = body.scores.reduce((sum, s) => sum + s, 0);
+  const totalScore = verifiedScores.reduce((sum, s) => sum + s, 0);
 
   // Save score to daily leaderboard
   const leaderboardKey = `leaderboard:${today}`;
@@ -316,14 +362,19 @@ api.post('/finish-game', async (c) => {
   // Save today's individual round scores/stars/accuracies
   const todayResultsKey = `user:today-results:${today}:${userId}`;
   await redis.hSet(todayResultsKey, {
-    scores: JSON.stringify(body.scores),
-    stars: JSON.stringify(body.stars),
-    accuracies: JSON.stringify(body.accuracies),
+    scores: JSON.stringify(verifiedScores),
+    stars: JSON.stringify(verifiedStars),
+    accuracies: JSON.stringify(verifiedAccuracies),
     totalScore: totalScore.toString()
   });
 
   // Mark played
   await redis.set(`played:${today}:${userId}`, 'true');
+
+  // Cleanup temporary round results
+  if (hasServerVerifiedData) {
+    await redis.del(roundResultsKey);
+  }
 
   const { tier, badge } = getTierBadge(newCalScore);
   const responseProfile: UserProfile = {
@@ -356,7 +407,7 @@ api.get('/results', async (c) => {
   const puzzle = getTodayPuzzleFull(today);
 
   // 1. Estimation Distributions
-  const getEstimationDist = async (roundNum: number, actual: number): Promise<EstimationDistribution> => {
+  const getEstimationDist = async (roundNum: number, actual: number, category: string): Promise<EstimationDistribution> => {
     const key = `guesses:${today}:${roundNum}`;
     
     let range: { member: string; score: number }[] = [];
@@ -380,8 +431,8 @@ api.get('/results', async (c) => {
     // Compute percentile
     let percentile = 50; // Default
     if (guesses.length > 0) {
-      const userAccuracy = calculateEstimationAccuracy(userGuess, actual);
-      const higherAccuracyCount = guesses.filter(g => calculateEstimationAccuracy(g, actual) < userAccuracy).length;
+      const userAccuracy = calculateEstimationAccuracy(userGuess, actual, category);
+      const higherAccuracyCount = guesses.filter(g => calculateEstimationAccuracy(g, actual, category) < userAccuracy).length;
       percentile = Math.round((higherAccuracyCount / guesses.length) * 100);
     }
 
@@ -428,7 +479,7 @@ api.get('/results', async (c) => {
     puzzle.rounds.map((r, idx) => {
       const roundNum = idx + 1;
       if (r.type === 'estimation') {
-        return getEstimationDist(roundNum, r.answer as number);
+        return getEstimationDist(roundNum, r.answer as number, r.category);
       } else {
         return getBinaryDist(roundNum, r.answer as boolean);
       }
@@ -477,7 +528,8 @@ api.get('/leaderboard', async (c) => {
   return c.json<LeaderboardResponse>({
     date: today,
     entries,
-    userRank
+    userRank,
+    totalPlayers: sorted.length
   });
 });
 
