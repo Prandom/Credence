@@ -11,6 +11,8 @@ const streakValEl = document.getElementById('streak-val') as HTMLSpanElement;
 const calibrationValEl = document.getElementById('calibration-val') as HTMLSpanElement;
 const tierBadgeEl = document.getElementById('tier-badge') as HTMLSpanElement;
 const tierValEl = document.getElementById('tier-val') as HTMLSpanElement;
+const communityStats = document.getElementById('community-stats') as HTMLDivElement;
+const communityText = document.getElementById('community-text') as HTMLSpanElement;
 
 startButton.addEventListener('click', (e) => {
   requestExpandedMode(e, 'game');
@@ -23,6 +25,8 @@ docsLink.addEventListener('click', () => {
 playtestLink.addEventListener('click', () => {
   navigateTo(`https://www.reddit.com/r/${context.subredditName ?? 'Devvit'}`);
 });
+
+// Dev Reset session trigger (Point B)
 
 async function init() {
   try {
@@ -42,6 +46,17 @@ async function init() {
       
       // Show stats HUD
       hudBox.classList.remove('hidden');
+
+      // Update community stats
+      if (data.communityStats) {
+        const stats = data.communityStats;
+        if (stats.playersToday > 0) {
+          communityText.textContent = `👥 ${stats.playersToday} played today  |  📊 Avg: ${stats.avgScore >= 0 ? '+' : ''}${stats.avgScore}`;
+        } else {
+          communityText.textContent = `Be the first to play today!`;
+        }
+        communityStats.classList.remove('hidden');
+      }
       
       // Update button text if already played today
       if (data.hasPlayedToday) {

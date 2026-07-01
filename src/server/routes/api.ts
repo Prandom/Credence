@@ -152,11 +152,26 @@ api.get('/init', async (c) => {
     }
   }
 
+  // Compute community stats from today's leaderboard
+  const leaderboardKey = `leaderboard:${today}`;
+  const lbEntries = await redis.zRange(leaderboardKey, 0, -1, { by: 'rank' });
+  let playersToday = 0;
+  let avgScore = 0;
+  if (lbEntries && lbEntries.length > 0) {
+    playersToday = lbEntries.length;
+    const totalScoreSum = lbEntries.reduce((sum, entry) => sum + (entry.score ?? 0), 0);
+    avgScore = Math.round(totalScoreSum / playersToday);
+  }
+
   return c.json<InitResponse>({
     username,
     hasPlayedToday: hasPlayed,
     profile,
-    todayResults
+    todayResults,
+    communityStats: {
+      playersToday,
+      avgScore
+    }
   });
 });
 

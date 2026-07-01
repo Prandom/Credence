@@ -616,6 +616,29 @@ body {
   color: var(--color-error);
 }
 
+.score-row-split {
+  font-size: 12px;
+  color: var(--color-primary);
+  margin-top: 4px;
+  padding: 4px 8px;
+  background: rgba(0, 240, 255, 0.08);
+  border-radius: 6px;
+  display: inline-block;
+}
+
+/* First-round onboarding tooltip for confidence stars */
+.onboarding-tip {
+  background: rgba(255, 183, 0, 0.1);
+  border: 1px solid rgba(255, 183, 0, 0.25);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: var(--color-amber);
+  text-align: center;
+  animation: fadeIn 0.4s ease-out forwards;
+}
+
 /* Profile cards layout */
 .profile-stats-grid {
   display: flex;

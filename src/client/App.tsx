@@ -13,15 +13,15 @@ import type {
   SubmitRoundResponse,
   FinishGameResponse,
   DailyResultsResponse,
+  BinaryDistribution,
   LeaderboardResponse
 } from '../shared/api';
 
 export function App() {
   // Navigation / screen states
-  const [screen, setScreen] = useState<'loading' | 'start' | 'played' | 'round' | 'round5split' | 'reveal' | 'results'>('loading');
+  const [screen, setScreen] = useState<'loading' | 'start' | 'played' | 'round' | 'reveal' | 'results'>('loading');
   const [activeTab, setActiveTab] = useState<'leaderboard' | 'contribute'>('leaderboard');
-  const [leaderboardDataState, setLeaderboardDataState] = useState<LeaderboardResponse | null>(null);
-  const [splitScreenContinueVisible, setSplitScreenContinueVisible] = useState(false);
+  const [round5SplitData, setRound5SplitData] = useState<BinaryDistribution | null>(null);
 
   // Backend Caches
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -266,8 +266,8 @@ export function App() {
       setScreen('round');
       startTimer();
     } else {
-      // Game ended. Transition to intermediate SplitBarScene screen
-      setScreen('round5split');
+      // Game ended. Go directly to reveal screen
+      setScreen('reveal');
       setSavingFinalScore(true);
       
       try {
@@ -302,43 +302,20 @@ export function App() {
         const resultsData = resultsRes.ok ? (await resultsRes.json()) as DailyResultsResponse : null;
         const lbData = lbRes.ok ? (await lbRes.json()) as LeaderboardResponse : null;
 
-        setLeaderboardDataState(lbData);
+        // Store Round 5 binary distribution for inline results display
+        const r5data = resultsData?.rounds[4] as BinaryDistribution | undefined;
+        if (r5data) setRound5SplitData(r5data);
+
         setSavingFinalScore(false);
 
-        // Play intermediate SplitBarScene right after round 5 ends
-        void playSplitBarSequence(resultsData);
+        // Play reveal sequence directly (ScoreScene → BellCurveScene)
+        void playRevealSequence(finishResult.totalScore, lbData);
       } catch (err) {
         console.error(err);
         showToast({ text: 'Failed to save score. Please try again.' });
         setScreen('results');
       }
     }
-  };
-
-  const playSplitBarSequence = (results: DailyResultsResponse | null) => {
-    setSplitScreenContinueVisible(false);
-    const gameInstance = initPhaser();
-    const binaryDist = results?.rounds[4] || {
-      trueCount: 50,
-      falseCount: 50,
-      trueConfidenceAvg: 3,
-      falseConfidenceAvg: 3,
-      actual: true,
-      userAnswer: true
-    };
-    gameInstance.scene.stop('Preloader');
-    gameInstance.scene.start('SplitBarScene', binaryDist);
-    
-    // Allow continue to final grand reveal after 5 seconds
-    setTimeout(() => {
-      setSplitScreenContinueVisible(true);
-    }, 5000);
-  };
-
-  const handleSplitContinue = () => {
-    stopAllPhaserScenes();
-    setScreen('reveal');
-    void playRevealSequence(totalScore, leaderboardDataState);
   };
 
   const playRevealSequence = (score: number, lb: LeaderboardResponse | null) => {
@@ -349,7 +326,7 @@ export function App() {
     gameInstance.scene.stop('Preloader');
     gameInstance.scene.start('ScoreScene', { score });
 
-    // Scene 2: Wait 4.5 seconds, then transition to BellCurveScene
+    // Scene 2: Wait 3 seconds, then transition to BellCurveScene
     setTimeout(() => {
       const allScores = lb?.entries.map((e) => e.score) || [score];
       if (!allScores.includes(score)) allScores.push(score);
@@ -361,12 +338,12 @@ export function App() {
         userGuess: score,
         percentile: lb?.userRank ? Math.round(100 - (lb.userRank / (lb.entries.length || 1)) * 100) : 50
       });
-    }, 4500);
+    }, 3000);
 
-    // After 9 seconds, show the continue button to let player view results board
+    // After 6 seconds, show the auto-continue button
     setTimeout(() => {
       setRevealContinueVisible(true);
-    }, 9000);
+    }, 6000);
   };
 
   const handleRevealContinue = () => {
@@ -622,6 +599,11 @@ How well do YOU know what you know? Play on Reddit!`;
               </div>
             )}
 
+            {currentRound === 1 && (
+              <div className="onboarding-tip">
+                💡 Tip: Higher confidence multiplies your score — but wrong answers with high confidence carry harsh penalties!
+              </div>
+            )}
             <ConfidenceStars stars={stars} onChange={setStars} />
 
             <button type="submit" className="btn btn-action btn-large" disabled={submittingAnswer}>
@@ -676,6 +658,11 @@ How well do YOU know what you know? Play on Reddit!`;
                     ? `Accuracy: ${Math.round((acc as number) ?? 0)}%` 
                     : (acc ? 'Correct' : 'Incorrect');
 
+                  // For Round 5 (myth/fact), show community vote split inline
+                  const showSplit = roundNum === 5 && round5SplitData;
+                  const splitTotal = showSplit ? Math.max(1, round5SplitData.trueCount + round5SplitData.falseCount) : 0;
+                  const splitTruePct = showSplit ? Math.round((round5SplitData.trueCount / splitTotal) * 100) : 0;
+
                   return (
                     <div key={idx} className="score-row-item">
                       <div className="score-row-label">
@@ -688,6 +675,11 @@ How well do YOU know what you know? Play on Reddit!`;
                         <span className="score-row-accuracy">{accuracyStr}</span>
                         <span className={`score-row-pts ${scoreClass}`}>{scoreStr} pts</span>
                       </div>
+                      {showSplit && (
+                        <div className="score-row-split">
+                          Community: {splitTruePct}% True / {100 - splitTruePct}% False
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -773,31 +765,21 @@ How well do YOU know what you know? Play on Reddit!`;
         {screen === 'start' && renderStart()}
         {screen === 'played' && renderPlayed()}
         {screen === 'round' && renderRound()}
-        {(screen === 'round5split' || screen === 'reveal') && (
+        {screen === 'reveal' && (
           <div className="screen-panel">
             <div className="reveal-header">
-              <h2>{screen === 'round5split' ? 'Round 5: Community Vote Split' : (savingFinalScore ? 'Analyzing Performance...' : 'Grand Calibration Reveal')}</h2>
+              <h2>{savingFinalScore ? 'Analyzing Performance...' : 'Grand Calibration Reveal'}</h2>
               <p className="reveal-subtitle">
-                {screen === 'round5split' 
-                  ? (savingFinalScore ? 'Saving final score...' : 'See how the community voted on the Myth/Fact statement!') 
-                  : (savingFinalScore ? 'Calculating rolling profile weights...' : 'Sit back and inspect the community curves!')}
+                {savingFinalScore ? 'Calculating rolling profile weights...' : 'Sit back and inspect the community curves!'}
               </p>
             </div>
             
-            {/* Phaser Canvas container - kept mounted continuously */}
             <div id="game-container" style={{ display: savingFinalScore ? 'none' : 'block' }}></div>
             
             <div className="reveal-overlay-hud">
-              {screen === 'round5split' && splitScreenContinueVisible && (
-                <button onClick={handleSplitContinue} className="btn btn-primary btn-large animate-pulse">
-                  Continue to Grand Calibration Reveal
-                </button>
-              )}
-              {screen === 'reveal' && revealContinueVisible && (
-                <button onClick={handleRevealContinue} className="btn btn-primary btn-large animate-pulse">
-                  Continue to Results Summary
-                </button>
-              )}
+              <button onClick={handleRevealContinue} className={`btn btn-primary btn-large ${revealContinueVisible ? 'animate-pulse' : ''}`}>
+                {revealContinueVisible ? 'Continue to Results Summary' : 'Skip to Results →'}
+              </button>
             </div>
           </div>
         )}

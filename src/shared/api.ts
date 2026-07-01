@@ -38,6 +38,10 @@ export type InitResponse = {
   hasPlayedToday: boolean;
   profile: UserProfile;
   todayResults?: TodayResults | null;
+  communityStats: {
+    playersToday: number;
+    avgScore: number;
+  };
 };
 
 export type SubmitRoundRequest = {
