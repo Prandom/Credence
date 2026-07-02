@@ -168,6 +168,9 @@ export class BellCurveScene extends Scene {
         if (targetPercentile >= 70) {
           this.triggerConfetti();
         }
+        this.time.delayedCall(1500, () => {
+          this.game.events.emit('curveComplete');
+        });
       }
     });
   }

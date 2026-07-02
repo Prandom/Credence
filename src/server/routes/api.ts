@@ -5,6 +5,7 @@ import {
   calculateEstimationAccuracy,
   calculateRoundScore,
   updateCalibrationStats,
+  calculateSlidingWindowStats,
   getTierBadge
 } from '../scoring';
 import type {
@@ -175,6 +176,34 @@ api.get('/init', async (c) => {
   });
 });
 
+// 1.5 Compare Estimate (Deductive Solve Loop)
+api.post('/compare-estimate', async (c) => {
+  const { userId } = context;
+  if (!userId) {
+    return c.json({ error: 'User ID missing' }, 400);
+  }
+
+  const body = await c.req.json<{ roundNum: number; guess: string }>();
+  const today = getTodayDateStr();
+  const puzzleFull = getTodayPuzzleFull(today);
+  
+  const roundData = puzzleFull.rounds[body.roundNum - 1];
+  if (!roundData || roundData.type !== 'estimation') {
+    return c.json({ error: 'Invalid round' }, 400);
+  }
+
+  const guessNum = parseFloat(body.guess) || 0;
+  const actualNum = roundData.answer as number;
+  let comparison: 'higher' | 'lower' | 'exact' = 'exact';
+  if (actualNum > guessNum) {
+    comparison = 'higher';
+  } else if (actualNum < guessNum) {
+    comparison = 'lower';
+  }
+
+  return c.json({ comparison });
+});
+
 // 2. Fetch Daily Puzzle Questions
 api.get('/puzzle', async (c) => {
   const today = getTodayDateStr();
@@ -223,7 +252,12 @@ api.post('/submit-round', async (c) => {
     const userVote = body.guess.toLowerCase() === 'true';
     const actualVote = roundData.answer === true;
     const isCorrect = userVote === actualVote;
-    const score = calculateRoundScore('proof_or_bluff', body.stars, isCorrect);
+    let score = calculateRoundScore('proof_or_bluff', body.stars, isCorrect);
+    
+    // Deduct 20 points if clue was revealed in Round 5
+    if (body.clueRevealed) {
+      score -= 20;
+    }
 
     response.isCorrect = isCorrect;
     response.score = score;
@@ -306,6 +340,20 @@ api.post('/finish-game', async (c) => {
   let streak = profileData.streak ? parseInt(profileData.streak) : 0;
   const lastPlayedDate = profileData.lastPlayedDate || null;
 
+  // Load sliding window history
+  let recentDiffs: number[] = [];
+  let recentAbsDiffs: number[] = [];
+  try {
+    if (profileData.recentDiffs) {
+      recentDiffs = JSON.parse(profileData.recentDiffs);
+    }
+    if (profileData.recentAbsDiffs) {
+      recentAbsDiffs = JSON.parse(profileData.recentAbsDiffs);
+    }
+  } catch (err) {
+    console.error("Failed to parse sliding window history:", err);
+  }
+
   // Calculate new streak
   if (lastPlayedDate === yesterday) {
     streak += 1;
@@ -334,10 +382,31 @@ api.post('/finish-game', async (c) => {
     currentTotalRounds = result.totalRounds;
     currentAbsDiffSum = result.absDiffSum;
     currentDiffSum = result.diffSum;
+
+    // Push new round results to sliding window arrays
+    const confidence = stars * 0.2; // 0.2 to 1.0
+    const accuracyVal = roundType === 'estimation'
+      ? (accuracyOrCorrect as number) / 100
+      : ((accuracyOrCorrect as boolean) ? 1.0 : 0.0);
+    const diff = confidence - accuracyVal;
+    const absDiff = Math.abs(diff);
+
+    recentDiffs.push(parseFloat(diff.toFixed(4)));
+    recentAbsDiffs.push(parseFloat(absDiff.toFixed(4)));
   }
 
-  const newCalScore = Math.max(0, Math.min(100, Math.round(100 - (currentAbsDiffSum / currentTotalRounds) * 100)));
-  const newOCI = Math.max(-100, Math.min(100, Math.round((currentDiffSum / currentTotalRounds) * 100)));
+  // Slice arrays to hold only the last 30 rounds
+  if (recentDiffs.length > 30) {
+    recentDiffs = recentDiffs.slice(-30);
+  }
+  if (recentAbsDiffs.length > 30) {
+    recentAbsDiffs = recentAbsDiffs.slice(-30);
+  }
+
+  // Calculate sliding window calibration score and overconfidence index
+  const slidingWindowStats = calculateSlidingWindowStats(recentDiffs, recentAbsDiffs);
+  const newCalScore = slidingWindowStats.calibrationScore;
+  const newOCI = slidingWindowStats.oci;
   
   // Save profile state back to Redis
   const updatedProfileData = {
@@ -348,7 +417,9 @@ api.post('/finish-game', async (c) => {
     lastPlayedDate: today,
     totalRoundsPlayed: currentTotalRounds.toString(),
     totalAbsDiffSum: currentAbsDiffSum.toString(),
-    totalDiffSum: currentDiffSum.toString()
+    totalDiffSum: currentDiffSum.toString(),
+    recentDiffs: JSON.stringify(recentDiffs),
+    recentAbsDiffs: JSON.stringify(recentAbsDiffs)
   };
 
   await redis.hSet(profileKey, updatedProfileData);

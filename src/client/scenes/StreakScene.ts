@@ -123,7 +123,12 @@ export class StreakScene extends Scene {
       scale: 1,
       duration: 600,
       ease: 'Back.easeOut',
-      delay: 300
+      delay: 300,
+      onComplete: () => {
+        this.time.delayedCall(1500, () => {
+          this.game.events.emit('streakComplete');
+        });
+      }
     });
   }
 }

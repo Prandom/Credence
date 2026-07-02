@@ -17,6 +17,23 @@ import type {
   LeaderboardResponse
 } from '../shared/api';
 
+const ROUND5_HINTS: Record<string, string> = {
+  "Goldfish have a memory span of only three seconds.": "Think about how they remember feed times or navigate structured tanks.",
+  "Albert Einstein failed his high school mathematics class.": "He actually mastered differential and integral calculus by age 15.",
+  "Sound travels faster in water than in air.": "Sound travels faster through denser media because molecules are closer together.",
+  "Bananas grow on trees.": "Bananas are actually giant herbaceous plants, not woody trees.",
+  "The Great Wall of China is visible from space with the naked eye.": "It is narrow and made of materials matching the surrounding soil color.",
+  "Humans use only ten percent of their brains.": "Neurological imaging shows almost all parts of the brain have some level of activity.",
+  "Mount Everest is the closest point on Earth to space.": "Earth's equator bulges outward due to rotation, making equatorial peaks closer to space.",
+  "Lightning never strikes the same place twice.": "Empire State Building is struck by lightning about 25 times per year.",
+  "The total number of seconds in a year is more than 30 million.": "365 days * 24 hours * 3600 seconds = ?",
+  "A coin tossed 10 times has less than a 1% chance of landing heads every single time.": "Calculates to 1 / 2^10 which is 1/1024.",
+  "The sum of the first 100 positive integers is 5050.": "Use Gauss's formula: n * (n + 1) / 2.",
+  "In a group of 23 people, there is a greater than 50% chance that two share a birthday.": "This is the famous Birthday Paradox, where probability builds up surprisingly fast.",
+  "Water boils at a lower temperature at high altitudes.": "Boiling occurs when vapor pressure equals atmospheric pressure. High altitudes have lower atmospheric pressure.",
+  "Sound cannot travel through solid steel.": "Steel is dense and highly elastic, which is excellent for conducting sound waves."
+};
+
 export function App() {
   // Navigation / screen states
   const [screen, setScreen] = useState<'loading' | 'start' | 'played' | 'round' | 'reveal' | 'results'>('loading');
@@ -34,6 +51,11 @@ export function App() {
   const [binaryGuess, setBinaryGuess] = useState<boolean | null>(null);
   const [stars, setStars] = useState(3);
   const [submittingAnswer, setSubmittingAnswer] = useState(false);
+
+  const [guessAttempt, setGuessAttempt] = useState<1 | 2>(1);
+  const [guessHint, setGuessHint] = useState<'higher' | 'lower' | 'exact' | null>(null);
+  const [clueRevealed, setClueRevealed] = useState(false);
+  const [showClueText, setShowClueText] = useState(false);
 
   // Timer states
   const [timeLeft, setTimeLeft] = useState(30);
@@ -153,30 +175,9 @@ export function App() {
   };
 
   // --------------------------------------------------
-  // Inline feedback countdown effect
-  // --------------------------------------------------
-  useEffect(() => {
-    if (!roundFeedback) return;
-
-    const timer = setInterval(() => {
-      setRoundFeedback((prev) => {
-        if (!prev) return null;
-        if (prev.countdown <= 1) {
-          clearInterval(timer);
-          void advanceAfterFeedback();
-          return null;
-        }
-        return { ...prev, countdown: prev.countdown - 1 };
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [roundFeedback]);
-
-  // --------------------------------------------------
   // Submit actions
   // --------------------------------------------------
-  const handleUserFormSubmit = (e: React.FormEvent) => {
+  const handleUserFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!puzzle) return;
     const isBinary = puzzle.rounds[currentRound - 1]?.type === 'proof_or_bluff';
@@ -193,7 +194,34 @@ export function App() {
         showToast({ text: 'Please enter a valid numeric estimate.' });
         return;
       }
-      void submitAnswerAction(estimate, stars);
+
+      if (guessAttempt === 1) {
+        setSubmittingAnswer(true);
+        try {
+          const res = await fetch('/api/compare-estimate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              roundNum: currentRound,
+              guess: estimate
+            })
+          });
+          if (res.ok) {
+            const data = await res.json() as { comparison: 'higher' | 'lower' | 'exact' };
+            setGuessHint(data.comparison);
+            setGuessAttempt(2);
+          } else {
+            showToast({ text: 'Failed to verify estimate' });
+          }
+        } catch (err) {
+          console.error(err);
+          showToast({ text: 'Error checking guess comparison' });
+        } finally {
+          setSubmittingAnswer(false);
+        }
+      } else {
+        void submitAnswerAction(estimate, stars);
+      }
     }
   };
 
@@ -208,7 +236,8 @@ export function App() {
         body: JSON.stringify({
           roundNum: currentRound,
           guess: val,
-          stars: starRating
+          stars: starRating,
+          clueRevealed: currentRound === 5 ? clueRevealed : false
         })
       });
 
@@ -264,6 +293,10 @@ export function App() {
       setGuess('');
       setBinaryGuess(null);
       setStars(3);
+      setGuessAttempt(1);
+      setGuessHint(null);
+      setClueRevealed(false);
+      setShowClueText(false);
       setScreen('round');
       startTimer();
     } else {
@@ -323,12 +356,23 @@ export function App() {
     setRevealContinueVisible(false);
     const gameInstance = initPhaser();
 
-    // Stop Preloader loader graphics before starting reveal sequence
-    gameInstance.scene.stop('Preloader');
-    gameInstance.scene.start('ScoreScene', { score });
+    const startFlow = () => {
+      gameInstance.scene.stop('Preloader');
+      gameInstance.scene.start('ScoreScene', { score });
+    };
 
-    // Scene 2: Wait 3 seconds, then transition to BellCurveScene
-    setTimeout(() => {
+    if (gameInstance.textures.exists('logo')) {
+      startFlow();
+    } else {
+      gameInstance.events.once('assetsLoaded', startFlow);
+    }
+
+    // Remove existing event listeners first to prevent duplicates
+    gameInstance.events.off('scoreTallyComplete');
+    gameInstance.events.off('curveComplete');
+
+    // Scene 2: transition to BellCurveScene when ScoreScene tally completes
+    gameInstance.events.on('scoreTallyComplete', () => {
       const allScores = lb?.entries.map((e) => e.score) || [score];
       if (!allScores.includes(score)) allScores.push(score);
 
@@ -339,12 +383,12 @@ export function App() {
         userGuess: score,
         percentile: lb?.userRank ? Math.round(100 - (lb.userRank / (lb.totalPlayers || 1)) * 100) : 50
       });
-    }, 3000);
+    });
 
-    // After 6 seconds, show the auto-continue button
-    setTimeout(() => {
+    // Show manual continue button when curve plotting completes
+    gameInstance.events.on('curveComplete', () => {
       setRevealContinueVisible(true);
-    }, 6000);
+    });
   };
 
   const handleRevealContinue = () => {
@@ -359,31 +403,38 @@ export function App() {
   const getShareText = (): string => {
     if (!profile) return '';
     const todayStr = puzzle?.date || new Date().toISOString().split('T')[0];
-    const r1 = Math.round(roundAccuracies[0] as number);
-    const r2 = Math.round(roundAccuracies[1] as number);
-    const r3 = Math.round(roundAccuracies[2] as number);
-    const r4 = Math.round(roundAccuracies[3] as number);
-    const r5 = roundAccuracies[4] ? '✅' : '❌';
     const sign = totalScore >= 0 ? '+' : '';
     
     let ociText = 'Calibrated';
     if (profile.oci > 10) ociText = 'Overconfident';
     else if (profile.oci < -10) ociText = 'Underconfident';
 
+    const roundsStr = [0, 1, 2, 3, 4].map(idx => {
+      const q = puzzle?.rounds[idx];
+      if (!q) return '';
+      let catLabel = '';
+      if (q.category === 'math') catLabel = '📐 Math';
+      else if (q.category === 'history') catLabel = '📜 Hist';
+      else if (q.category === 'science') catLabel = '🧪 Sci';
+      else if (q.category === 'geography') catLabel = '🌍 Geog';
+      else if (q.category === 'myth_or_fact') catLabel = '⚖️ Myth';
+
+      const accuracyVal = roundAccuracies[idx];
+      const accStr = q.type === 'proof_or_bluff' 
+        ? (accuracyVal ? '✅' : '❌') 
+        : `${Math.round((accuracyVal as number) ?? 0)}%`;
+
+      return `${catLabel}: ${accStr} (⭐${roundStars[idx] || 3})`;
+    }).join(' | ');
+
+    const ociSign = profile.oci >= 0 ? '+' : '';
+
     return `🧠 Credence daily test | ${todayStr}
 📊 Total Score: ${sign}${totalScore} / 500
-
-📐 R1 Math: ${r1}% accuracy (⭐${roundStars[0]})
-📜 R2 History: ${r2}% accuracy (⭐${roundStars[1]})
-🧪 R3 Science: ${r3}% accuracy (⭐${roundStars[2]})
-🌍 R4 Geography: ${r4}% accuracy (⭐${roundStars[3]})
-⚖️ R5 Myth/Fact: ${r5} (⭐${roundStars[4]})
-
-📈 Calibration Score: ${profile.calibrationScore}% (${profile.tier} ${profile.badge})
-⚖️ Overconfidence Index: ${profile.oci >= 0 ? '+' : ''}${profile.oci} (${ociText})
+📈 Calibration: ${profile.calibrationScore}% (${profile.tier} ${profile.badge}) | ⚖️ OCI: ${ociSign}${profile.oci} (${ociText})
+${roundsStr}
 🔥 Streak: ${profile.streak} days
-
-How well do YOU know what you know? Play on Reddit!`;
+Play on Reddit!`;
   };
 
   const handleCopyCard = async () => {
@@ -452,6 +503,10 @@ How well do YOU know what you know? Play on Reddit!`;
             setGuess('');
             setBinaryGuess(null);
             setStars(3);
+            setGuessAttempt(1);
+            setGuessHint(null);
+            setClueRevealed(false);
+            setShowClueText(false);
             setRoundScores([]);
             setRoundStars([]);
             setRoundAccuracies([]);
@@ -535,9 +590,17 @@ How well do YOU know what you know? Play on Reddit!`;
               <p>{roundFeedback.explanation}</p>
             </div>
 
-            <div className="feedback-countdown-bar">
-              {roundFeedback.roundNum === 5 ? 'Results in' : 'Next round starts in'} <strong>{roundFeedback.countdown}s</strong>...
-            </div>
+            <button 
+              type="button" 
+              onClick={() => {
+                setRoundFeedback(null);
+                void advanceAfterFeedback();
+              }} 
+              className="btn btn-primary btn-large animate-pulse"
+              style={{ marginTop: '20px', width: '100%' }}
+            >
+              {roundFeedback.roundNum === 5 ? 'Show Reveal Sequence →' : 'Continue to Next Round →'}
+            </button>
           </div>
         </div>
       );
@@ -564,7 +627,9 @@ How well do YOU know what you know? Play on Reddit!`;
           <form onSubmit={handleUserFormSubmit}>
             {isEstimation ? (
               <div className="input-mode-container">
-                <label htmlFor="guess-input" className="input-label">Your Estimate:</label>
+                <label htmlFor="guess-input" className="input-label">
+                  {guessAttempt === 1 ? 'Your First Estimate (Attempt 1 of 2):' : 'Your Final Estimate (Attempt 2 of 2):'}
+                </label>
                 <input
                   type="number"
                   step="any"
@@ -577,6 +642,11 @@ How well do YOU know what you know? Play on Reddit!`;
                   autoFocus
                   required
                 />
+                {guessHint && (
+                  <div className="guess-hint-message">
+                    Hint: The actual value is <strong>{guessHint === 'higher' ? 'Higher 🔼' : guessHint === 'lower' ? 'Lower 🔽' : 'Exact Match! 🎯'}</strong>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="input-mode-container">
@@ -597,6 +667,25 @@ How well do YOU know what you know? Play on Reddit!`;
                     <span className="btn-icon">❌</span> FALSE
                   </button>
                 </div>
+                
+                {/* Reveal Clue Block */}
+                {!showClueText ? (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-small"
+                    style={{ marginTop: '16px', fontSize: '12px', padding: '6px 12px' }}
+                    onClick={() => {
+                      setClueRevealed(true);
+                      setShowClueText(true);
+                    }}
+                  >
+                    💡 Reveal Clue (-20 pts)
+                  </button>
+                ) : (
+                  <div className="clue-box">
+                    💡 Clue: <em>{ROUND5_HINTS[question.question] || "Look for clues in the statement wording."}</em>
+                  </div>
+                )}
               </div>
             )}
 
@@ -605,10 +694,17 @@ How well do YOU know what you know? Play on Reddit!`;
                 💡 Tip: Higher confidence multiplies your score — but wrong answers with high confidence carry harsh penalties!
               </div>
             )}
-            <ConfidenceStars stars={stars} onChange={setStars} />
+
+            {(!isEstimation || guessAttempt === 2) && (
+              <ConfidenceStars stars={stars} onChange={setStars} />
+            )}
 
             <button type="submit" className="btn btn-action btn-large" disabled={submittingAnswer}>
-              {submittingAnswer ? 'Submitting Answer...' : 'Confirm & Submit Answer'}
+              {submittingAnswer 
+                ? 'Submitting...' 
+                : isEstimation 
+                  ? (guessAttempt === 1 ? 'Check Guess 1' : 'Confirm & Submit Final Guess')
+                  : 'Confirm & Submit Answer'}
             </button>
           </form>
         </div>
@@ -665,16 +761,18 @@ How well do YOU know what you know? Play on Reddit!`;
                   const splitTruePct = showSplit ? Math.round((round5SplitData.trueCount / splitTotal) * 100) : 0;
 
                   return (
-                    <div key={idx} className="score-row-item">
-                      <div className="score-row-label">
-                        Round {roundNum} ({categoryName.toUpperCase()})
-                      </div>
-                      <div className="score-row-detail">
-                        <span className="score-row-stars">
-                          {'★'.repeat(st)}{'☆'.repeat(5 - st)}
-                        </span>
-                        <span className="score-row-accuracy">{accuracyStr}</span>
-                        <span className={`score-row-pts ${scoreClass}`}>{scoreStr} pts</span>
+                    <div key={idx} className="score-row-container">
+                      <div className="score-row-item">
+                        <div className="score-row-label">
+                          Round {roundNum} ({categoryName.toUpperCase()})
+                        </div>
+                        <div className="score-row-detail">
+                          <span className="score-row-stars">
+                            {'★'.repeat(st)}{'☆'.repeat(5 - st)}
+                          </span>
+                          <span className="score-row-accuracy">{accuracyStr}</span>
+                          <span className={`score-row-pts ${scoreClass}`}>{scoreStr} pts</span>
+                        </div>
                       </div>
                       {showSplit && (
                         <div className="score-row-split">

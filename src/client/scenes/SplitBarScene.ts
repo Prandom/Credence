@@ -191,7 +191,12 @@ export class SplitBarScene extends Scene {
       alpha: 1,
       y: height * 0.8,
       duration: 600,
-      ease: 'Cubic.easeOut'
+      ease: 'Cubic.easeOut',
+      onComplete: () => {
+        this.time.delayedCall(1500, () => {
+          this.game.events.emit('splitComplete');
+        });
+      }
     });
   }
 }

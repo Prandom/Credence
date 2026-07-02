@@ -32,5 +32,6 @@ export class Preloader extends Scene {
 
   create() {
     // Assets are preloaded. Phaser is ready for scenes to be started from the host application.
+    this.game.events.emit('assetsLoaded');
   }
 }

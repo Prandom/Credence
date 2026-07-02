@@ -105,6 +105,23 @@ export function updateCalibrationStats(
 }
 
 /**
+ * Calculates calibration score and OCI on a sliding window of recent round diffs and absolute diffs.
+ */
+export function calculateSlidingWindowStats(
+  recentDiffs: number[],
+  recentAbsDiffs: number[]
+): { calibrationScore: number; oci: number } {
+  const len = Math.max(1, recentDiffs.length);
+  const sumAbsDiff = recentAbsDiffs.reduce((sum, d) => sum + d, 0);
+  const sumDiff = recentDiffs.reduce((sum, d) => sum + d, 0);
+
+  const calibrationScore = Math.max(0, Math.min(100, Math.round(100 - (sumAbsDiff / len) * 100)));
+  const oci = Math.max(-100, Math.min(100, Math.round((sumDiff / len) * 100)));
+
+  return { calibrationScore, oci };
+}
+
+/**
  * Maps calibration score to a badge tier.
  */
 export function getTierBadge(score: number): { tier: string; badge: string } {

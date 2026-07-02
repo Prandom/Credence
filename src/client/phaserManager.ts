@@ -10,7 +10,7 @@ import { StreakScene } from './scenes/StreakScene';
 export const phaserConfig: Phaser.Types.Core.GameConfig = {
   type: AUTO,
   parent: 'game-container',
-  backgroundColor: '#0b0f19',
+  transparent: true,
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,

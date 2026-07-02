@@ -48,6 +48,7 @@ export type SubmitRoundRequest = {
   roundNum: number; // 1 to 5
   guess: string; // number string or 'true'/'false'
   stars: number; // 1-5
+  clueRevealed?: boolean;
 };
 
 export type SubmitRoundResponse = {

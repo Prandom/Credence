@@ -88,7 +88,12 @@ export class ScoreScene extends Scene {
           scale: 1.15,
           duration: 150,
           yoyo: true,
-          ease: 'Quad.easeOut'
+          ease: 'Quad.easeOut',
+          onComplete: () => {
+            this.time.delayedCall(1500, () => {
+              this.game.events.emit('scoreTallyComplete');
+            });
+          }
         });
       }
     });

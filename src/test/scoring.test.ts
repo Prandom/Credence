@@ -3,6 +3,7 @@ import {
   calculateEstimationAccuracy,
   calculateRoundScore,
   updateCalibrationStats,
+  calculateSlidingWindowStats,
   getTierBadge
 } from '../server/scoring';
 
@@ -87,6 +88,20 @@ describe('Scoring Logic calculations', () => {
       expect(getTierBadge(70)).toEqual({ tier: 'Calibrated', badge: '🟡' });
       expect(getTierBadge(55)).toEqual({ tier: 'Apprentice', badge: '⚪' });
       expect(getTierBadge(40)).toEqual({ tier: 'Novice', badge: '🟤' });
+    });
+  });
+
+  describe('calculateSlidingWindowStats', () => {
+    it('calculates perfect stats for zero differences', () => {
+      const stats = calculateSlidingWindowStats([0, 0, 0], [0, 0, 0]);
+      expect(stats.calibrationScore).toBe(100);
+      expect(stats.oci).toBe(0);
+    });
+
+    it('handles negative differences (underconfident)', () => {
+      const stats = calculateSlidingWindowStats([-0.2, -0.4], [0.2, 0.4]);
+      expect(stats.calibrationScore).toBe(70);
+      expect(stats.oci).toBe(-30);
     });
   });
 });

@@ -4,17 +4,17 @@
     "rounds": [
       {
         "type": "estimation",
-        "question": "How many seconds are in a single day?",
-        "answer": 86400,
-        "explanation": "There are 24 hours * 60 minutes * 60 seconds = 86,400 seconds.",
-        "category": "math"
-      },
-      {
-        "type": "estimation",
         "question": "In what year was the Magna Carta signed?",
         "answer": 1215,
         "explanation": "The Magna Carta was signed by King John at Runnymede in 1215.",
         "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "What is the official distance of a standard marathon race in meters?",
+        "answer": 42195,
+        "explanation": "The standard marathon distance is 42,195 meters (26 miles and 385 yards).",
+        "category": "geography"
       },
       {
         "type": "estimation",
@@ -25,10 +25,10 @@
       },
       {
         "type": "estimation",
-        "question": "What is the official distance of a standard marathon race in meters?",
-        "answer": 42195,
-        "explanation": "The standard marathon distance is 42,195 meters (26 miles and 385 yards).",
-        "category": "geography"
+        "question": "How many seconds are in a single day?",
+        "answer": 86400,
+        "explanation": "There are 24 hours * 60 minutes * 60 seconds = 86,400 seconds.",
+        "category": "math"
       },
       {
         "type": "proof_or_bluff",
@@ -44,17 +44,17 @@
     "rounds": [
       {
         "type": "estimation",
-        "question": "What is the sum of all interior angles of a regular hexagon in degrees?",
-        "answer": 720,
-        "explanation": "The formula is (n-2) * 180. For a hexagon (n=6), this is 4 * 180 = 720 degrees.",
-        "category": "math"
-      },
-      {
-        "type": "estimation",
         "question": "In what year did the Berlin Wall fall?",
         "answer": 1989,
         "explanation": "The Berlin Wall was opened on November 9, 1989, leading to the reunification of Germany.",
         "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "How many standard time zones are officially established in the world?",
+        "answer": 24,
+        "explanation": "The world is divided longitudinally into 24 standard time zones representing 15 degrees of longitude each.",
+        "category": "geography"
       },
       {
         "type": "estimation",
@@ -65,10 +65,10 @@
       },
       {
         "type": "estimation",
-        "question": "How many standard time zones are officially established in the world?",
-        "answer": 24,
-        "explanation": "The world is divided longitudinally into 24 standard time zones representing 15 degrees of longitude each.",
-        "category": "geography"
+        "question": "What is the sum of all interior angles of a regular hexagon in degrees?",
+        "answer": 720,
+        "explanation": "The formula is (n-2) * 180. For a hexagon (n=6), this is 4 * 180 = 720 degrees.",
+        "category": "math"
       },
       {
         "type": "proof_or_bluff",
@@ -84,17 +84,17 @@
     "rounds": [
       {
         "type": "estimation",
-        "question": "How many prime numbers are there under 100?",
-        "answer": 25,
-        "explanation": "There are exactly 25 prime numbers between 1 and 100, starting with 2 and ending with 97.",
-        "category": "math"
-      },
-      {
-        "type": "estimation",
         "question": "In what year did Christopher Columbus first reach the Americas?",
         "answer": 1492,
         "explanation": "Columbus landed in the Bahamas on October 12, 1492.",
         "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "How many countries share a land border with China?",
+        "answer": 14,
+        "explanation": "China shares land borders with 14 sovereign states, the most in the world along with Russia.",
+        "category": "geography"
       },
       {
         "type": "estimation",
@@ -105,10 +105,10 @@
       },
       {
         "type": "estimation",
-        "question": "How many countries share a land border with China?",
-        "answer": 14,
-        "explanation": "China shares land borders with 14 sovereign states, the most in the world along with Russia.",
-        "category": "geography"
+        "question": "How many prime numbers are there under 100?",
+        "answer": 25,
+        "explanation": "There are exactly 25 prime numbers between 1 and 100, starting with 2 and ending with 97.",
+        "category": "math"
       },
       {
         "type": "proof_or_bluff",
@@ -124,17 +124,17 @@
     "rounds": [
       {
         "type": "estimation",
-        "question": "What is the value of 2 raised to the power of 10?",
-        "answer": 1024,
-        "explanation": "2^10 = 1,024.",
-        "category": "math"
-      },
-      {
-        "type": "estimation",
         "question": "In what year did the French Revolution begin?",
         "answer": 1789,
         "explanation": "The French Revolution began with the Storming of the Bastille on July 14, 1789.",
         "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "How many US states share a direct land border with Canada?",
+        "answer": 13,
+        "explanation": "13 states share borders with Canada, including Alaska, Washington, Montana, and New York.",
+        "category": "geography"
       },
       {
         "type": "estimation",
@@ -145,10 +145,10 @@
       },
       {
         "type": "estimation",
-        "question": "How many US states share a direct land border with Canada?",
-        "answer": 13,
-        "explanation": "13 states share borders with Canada, including Alaska, Washington, Montana, and New York.",
-        "category": "geography"
+        "question": "What is the value of 2 raised to the power of 10?",
+        "answer": 1024,
+        "explanation": "2^10 = 1,024.",
+        "category": "math"
       },
       {
         "type": "proof_or_bluff",
@@ -164,17 +164,17 @@
     "rounds": [
       {
         "type": "estimation",
-        "question": "What is the sum of all integers from 1 to 100?",
-        "answer": 5050,
-        "explanation": "Using the arithmetic sum formula: n(n + 1)/2 = 100 * 101 / 2 = 5,050.",
-        "category": "math"
-      },
-      {
-        "type": "estimation",
         "question": "In what year did World War I begin?",
         "answer": 1914,
         "explanation": "WWI began on July 28, 1914, following the assassination of Archduke Franz Ferdinand.",
         "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "What is the average depth of the Pacific Ocean in meters (approximate to nearest thousand)?",
+        "answer": 4000,
+        "explanation": "The Pacific Ocean has an average depth of approximately 4,000 meters (13,000 feet).",
+        "category": "geography"
       },
       {
         "type": "estimation",
@@ -185,10 +185,10 @@
       },
       {
         "type": "estimation",
-        "question": "What is the average depth of the Pacific Ocean in meters (approximate to nearest thousand)?",
-        "answer": 4000,
-        "explanation": "The Pacific Ocean has an average depth of approximately 4,000 meters (13,000 feet).",
-        "category": "geography"
+        "question": "What is the sum of all integers from 1 to 100?",
+        "answer": 5050,
+        "explanation": "Using the arithmetic sum formula: n(n + 1)/2 = 100 * 101 / 2 = 5,050.",
+        "category": "math"
       },
       {
         "type": "proof_or_bluff",
@@ -204,17 +204,17 @@
     "rounds": [
       {
         "type": "estimation",
-        "question": "How many vertices does a regular icosahedron (a 3D shape with 20 triangular faces) have?",
-        "answer": 12,
-        "explanation": "A regular icosahedron has 20 faces, 30 edges, and exactly 12 vertices.",
-        "category": "math"
-      },
-      {
-        "type": "estimation",
         "question": "In what year did the historic first human spaceflight by Yuri Gagarin take place?",
         "answer": 1961,
         "explanation": "Soviet cosmonaut Yuri Gagarin became the first human in space when Vostok 1 completed a single orbit of Earth in 1961.",
         "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "How many major islands make up the Hawaiian archipelago (main windward islands)?",
+        "answer": 8,
+        "explanation": "There are 8 main islands: Niihau, Kauai, Oahu, Molokai, Lanai, Kahoolawe, Maui, and Hawaii.",
+        "category": "geography"
       },
       {
         "type": "estimation",
@@ -225,10 +225,10 @@
       },
       {
         "type": "estimation",
-        "question": "How many major islands make up the Hawaiian archipelago (main windward islands)?",
-        "answer": 8,
-        "explanation": "There are 8 main islands: Niihau, Kauai, Oahu, Molokai, Lanai, Kahoolawe, Maui, and Hawaii.",
-        "category": "geography"
+        "question": "How many vertices does a regular icosahedron (a 3D shape with 20 triangular faces) have?",
+        "answer": 12,
+        "explanation": "A regular icosahedron has 20 faces, 30 edges, and exactly 12 vertices.",
+        "category": "math"
       },
       {
         "type": "proof_or_bluff",
@@ -244,17 +244,17 @@
     "rounds": [
       {
         "type": "estimation",
-        "question": "How many faces does a standard dodecahedron have?",
-        "answer": 12,
-        "explanation": "A regular dodecahedron is a 3D shape with exactly 12 pentagonal faces.",
-        "category": "math"
-      },
-      {
-        "type": "estimation",
         "question": "In what year was the Roman city of Pompeii destroyed by the eruption of Mount Vesuvius?",
         "answer": 79,
         "explanation": "Mount Vesuvius erupted in 79 AD, burying Pompeii under ash and pumice.",
         "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "What is the height of Mount Everest in meters (approximate to nearest thousand)?",
+        "answer": 8000,
+        "explanation": "Mount Everest's peak is officially 8,848 meters high.",
+        "category": "geography"
       },
       {
         "type": "estimation",
@@ -265,10 +265,10 @@
       },
       {
         "type": "estimation",
-        "question": "What is the height of Mount Everest in meters (approximate to nearest thousand)?",
-        "answer": 8000,
-        "explanation": "Mount Everest's peak is officially 8,848 meters high.",
-        "category": "geography"
+        "question": "How many faces does a standard dodecahedron have?",
+        "answer": 12,
+        "explanation": "A regular dodecahedron is a 3D shape with exactly 12 pentagonal faces.",
+        "category": "math"
       },
       {
         "type": "proof_or_bluff",
@@ -284,17 +284,17 @@
     "rounds": [
       {
         "type": "estimation",
-        "question": "How many total starting moves (pawns and knights) are available to White in a standard game of chess?",
-        "answer": 20,
-        "explanation": "White has 16 pawn moves (8 pawns can move 1 or 2 squares) and 4 knight moves.",
-        "category": "math"
-      },
-      {
-        "type": "estimation",
         "question": "In what year did the Titanic sink?",
         "answer": 1912,
         "explanation": "The Titanic struck an iceberg and sank on April 15, 1912, on its maiden voyage.",
         "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "What is the length of the Nile River in kilometers (approximate to nearest thousand)?",
+        "answer": 7000,
+        "explanation": "The Nile is approximately 6,650 kilometers long (often rounded to 7,000 km).",
+        "category": "geography"
       },
       {
         "type": "estimation",
@@ -305,10 +305,10 @@
       },
       {
         "type": "estimation",
-        "question": "What is the length of the Nile River in kilometers (approximate to nearest thousand)?",
-        "answer": 7000,
-        "explanation": "The Nile is approximately 6,650 kilometers long (often rounded to 7,000 km).",
-        "category": "geography"
+        "question": "How many total starting moves (pawns and knights) are available to White in a standard game of chess?",
+        "answer": 20,
+        "explanation": "White has 16 pawn moves (8 pawns can move 1 or 2 squares) and 4 knight moves.",
+        "category": "math"
       },
       {
         "type": "proof_or_bluff",
@@ -324,17 +324,17 @@
     "rounds": [
       {
         "type": "estimation",
-        "question": "How many degrees are in a full circle?",
-        "answer": 360,
-        "explanation": "A full revolution around a point is exactly 360 degrees.",
-        "category": "math"
-      },
-      {
-        "type": "estimation",
         "question": "In what year did the Wright brothers make their first successful powered airplane flight?",
         "answer": 1903,
         "explanation": "Orville and Wilbur Wright made their historic flight at Kitty Hawk in 1903.",
         "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "How many Great Lakes are located in North America?",
+        "answer": 5,
+        "explanation": "There are 5 Great Lakes: Superior, Michigan, Huron, Erie, and Ontario.",
+        "category": "geography"
       },
       {
         "type": "estimation",
@@ -345,10 +345,10 @@
       },
       {
         "type": "estimation",
-        "question": "How many Great Lakes are located in North America?",
-        "answer": 5,
-        "explanation": "There are 5 Great Lakes: Superior, Michigan, Huron, Erie, and Ontario.",
-        "category": "geography"
+        "question": "How many degrees are in a full circle?",
+        "answer": 360,
+        "explanation": "A full revolution around a point is exactly 360 degrees.",
+        "category": "math"
       },
       {
         "type": "proof_or_bluff",
@@ -364,17 +364,17 @@
     "rounds": [
       {
         "type": "estimation",
-        "question": "What is the decimal number 25 represented in base 2 (binary)?",
-        "answer": 11001,
-        "explanation": "25 in binary is 11001 (16 + 8 + 1).",
-        "category": "math"
-      },
-      {
-        "type": "estimation",
         "question": "In what year was the printing press invented by Johannes Gutenberg?",
         "answer": 1440,
         "explanation": "Gutenberg completed his movable type printing press around 1440 in Mainz, Germany.",
         "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "How many landlocked countries are there in South America?",
+        "answer": 2,
+        "explanation": "Only Paraguay and Bolivia are completely landlocked in South America.",
+        "category": "geography"
       },
       {
         "type": "estimation",
@@ -385,10 +385,10 @@
       },
       {
         "type": "estimation",
-        "question": "How many landlocked countries are there in South America?",
-        "answer": 2,
-        "explanation": "Only Paraguay and Bolivia are completely landlocked in South America.",
-        "category": "geography"
+        "question": "What is the decimal number 25 represented in base 2 (binary)?",
+        "answer": 11001,
+        "explanation": "25 in binary is 11001 (16 + 8 + 1).",
+        "category": "math"
       },
       {
         "type": "proof_or_bluff",
@@ -404,17 +404,17 @@
     "rounds": [
       {
         "type": "estimation",
-        "question": "How many digits are in the value of 10 raised to the power of 6 (1,000,000)?",
-        "answer": 7,
-        "explanation": "1,000,000 has exactly 7 digits (one 1 followed by six 0s).",
-        "category": "math"
-      },
-      {
-        "type": "estimation",
         "question": "In what year did the Apollo 11 mission land the first humans on the Moon?",
         "answer": 1969,
         "explanation": "Neil Armstrong and Buzz Aldrin landed on the Moon on July 20, 1969.",
         "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "How many countries are members of the European Union (as of 2026)?",
+        "answer": 27,
+        "explanation": "There are 27 member states in the EU following the exit of the UK.",
+        "category": "geography"
       },
       {
         "type": "estimation",
@@ -425,10 +425,10 @@
       },
       {
         "type": "estimation",
-        "question": "How many countries are members of the European Union (as of 2026)?",
-        "answer": 27,
-        "explanation": "There are 27 member states in the EU following the exit of the UK.",
-        "category": "geography"
+        "question": "How many digits are in the value of 10 raised to the power of 6 (1,000,000)?",
+        "answer": 7,
+        "explanation": "1,000,000 has exactly 7 digits (one 1 followed by six 0s).",
+        "category": "math"
       },
       {
         "type": "proof_or_bluff",
@@ -444,17 +444,17 @@
     "rounds": [
       {
         "type": "estimation",
-        "question": "How many cards are in a standard playing deck excluding jokers?",
-        "answer": 52,
-        "explanation": "A standard deck has 4 suits of 13 cards each = 52 cards.",
-        "category": "math"
-      },
-      {
-        "type": "estimation",
         "question": "In what year did the Western Roman Empire officially end?",
         "answer": 476,
         "explanation": "The Western Roman Empire fell in 476 AD when Romulus Augustulus was deposed.",
         "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "How many states make up the Commonwealth of Australia?",
+        "answer": 6,
+        "explanation": "Australia consists of 6 states: New South Wales, Victoria, Queensland, South Australia, Western Australia, and Tasmania.",
+        "category": "geography"
       },
       {
         "type": "estimation",
@@ -465,10 +465,10 @@
       },
       {
         "type": "estimation",
-        "question": "How many states make up the Commonwealth of Australia?",
-        "answer": 6,
-        "explanation": "Australia consists of 6 states: New South Wales, Victoria, Queensland, South Australia, Western Australia, and Tasmania.",
-        "category": "geography"
+        "question": "How many cards are in a standard playing deck excluding jokers?",
+        "answer": 52,
+        "explanation": "A standard deck has 4 suits of 13 cards each = 52 cards.",
+        "category": "math"
       },
       {
         "type": "proof_or_bluff",
@@ -484,17 +484,17 @@
     "rounds": [
       {
         "type": "estimation",
-        "question": "How many total keys (both white and black) are there on a standard full-size piano?",
-        "answer": 88,
-        "explanation": "A standard keyboard has 52 white keys and 36 black keys, summing to 88.",
-        "category": "math"
-      },
-      {
-        "type": "estimation",
         "question": "In what year was the Suez Canal officially opened for navigation?",
         "answer": 1869,
         "explanation": "The Suez Canal was opened on November 17, 1869, connecting the Mediterranean and Red seas.",
         "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "How many countries border the Caspian Sea?",
+        "answer": 5,
+        "explanation": "5 nations border the Caspian Sea: Russia, Kazakhstan, Turkmenistan, Iran, and Azerbaijan.",
+        "category": "geography"
       },
       {
         "type": "estimation",
@@ -505,10 +505,10 @@
       },
       {
         "type": "estimation",
-        "question": "How many countries border the Caspian Sea?",
-        "answer": 5,
-        "explanation": "5 nations border the Caspian Sea: Russia, Kazakhstan, Turkmenistan, Iran, and Azerbaijan.",
-        "category": "geography"
+        "question": "How many total keys (both white and black) are there on a standard full-size piano?",
+        "answer": 88,
+        "explanation": "A standard keyboard has 52 white keys and 36 black keys, summing to 88.",
+        "category": "math"
       },
       {
         "type": "proof_or_bluff",
@@ -524,17 +524,17 @@
     "rounds": [
       {
         "type": "estimation",
-        "question": "What is the value of 5 factorial (5!)?",
-        "answer": 120,
-        "explanation": "5! = 5 * 4 * 3 * 2 * 1 = 120.",
-        "category": "math"
-      },
-      {
-        "type": "estimation",
         "question": "In what year did the United Nations officially charter and begin operations?",
         "answer": 1945,
         "explanation": "The UN Charter became active on October 24, 1945, at the end of WWII.",
         "category": "history"
+      },
+      {
+        "type": "estimation",
+        "question": "How many provinces make up the country of Canada?",
+        "answer": 10,
+        "explanation": "Canada consists of exactly 10 provinces and 3 territories.",
+        "category": "geography"
       },
       {
         "type": "estimation",
@@ -545,10 +545,10 @@
       },
       {
         "type": "estimation",
-        "question": "How many provinces make up the country of Canada?",
-        "answer": 10,
-        "explanation": "Canada consists of exactly 10 provinces and 3 territories.",
-        "category": "geography"
+        "question": "What is the value of 5 factorial (5!)?",
+        "answer": 120,
+        "explanation": "5! = 5 * 4 * 3 * 2 * 1 = 120.",
+        "category": "math"
       },
       {
         "type": "proof_or_bluff",
