@@ -27,6 +27,29 @@ playtestLink.addEventListener('click', () => {
 });
 
 // Dev Reset session trigger (Point B)
+const logoContainer = document.querySelector('.logo-container') as HTMLDivElement;
+let logoClicks = 0;
+if (logoContainer) {
+  logoContainer.addEventListener('click', async () => {
+    logoClicks++;
+    if (logoClicks >= 5) {
+      logoClicks = 0;
+      try {
+        const res = await fetch('/api/reset-today', { method: 'POST' });
+        if (res.ok) {
+          showToast({ text: 'Dev Reset: Session cleared. Reloading...' });
+          setTimeout(() => {
+            window.location.reload();
+          }, 1500);
+        } else {
+          showToast({ text: 'Dev Reset failed' });
+        }
+      } catch (err) {
+        showToast({ text: 'Error resetting session' });
+      }
+    }
+  });
+}
 
 async function init() {
   try {

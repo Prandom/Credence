@@ -287,6 +287,7 @@ export function App() {
   };
 
   const advanceAfterFeedback = async () => {
+    if (savingFinalScore) return;
     if (currentRound < 5) {
       // Advance to next round
       setCurrentRound((prev) => prev + 1);
@@ -592,6 +593,7 @@ Play on Reddit!`;
 
             <button 
               type="button" 
+              disabled={savingFinalScore}
               onClick={() => {
                 setRoundFeedback(null);
                 void advanceAfterFeedback();
