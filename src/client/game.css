@@ -25,9 +25,8 @@
 }
 
 html, body {
-  height: 100%;
+  min-height: 100vh;
   margin: 0;
-  overflow: hidden;
 }
 
 body {
@@ -41,6 +40,13 @@ body {
     radial-gradient(at 100% 100%, rgba(255, 51, 102, 0.05) 0px, transparent 50%);
 }
 
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  width: 100%;
+}
+
 #app {
   width: 100%;
   max-width: 1200px;
@@ -48,10 +54,7 @@ body {
   padding: 0 20px 40px;
   display: flex;
   flex-direction: column;
-  height: 100%;
-  overflow-y: auto;
-  overflow-x: hidden;
-  -webkit-overflow-scrolling: touch;
+  flex-grow: 1;
 }
 
 /* Navbar / HUD Styling */
@@ -539,10 +542,40 @@ body {
 
 .results-left {
   flex: 1 1 450px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.results-left .card {
+  max-width: 550px;
+  width: 100%;
 }
 
 .results-right {
   flex: 1 1 500px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.results-right .tabs-header {
+  width: 100%;
+  max-width: 550px;
+}
+
+.results-right .tab-content {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.results-right .card {
+  max-width: 550px;
+  width: 100%;
 }
 
 /* Score display on final page */
@@ -1238,6 +1271,19 @@ body {
   line-height: 1.5;
   text-align: left;
   animation: popIn 0.3s ease-out;
+}
+
+/* Responsive Results Layout */
+@media (max-width: 991px) {
+  .results-layout {
+    flex-direction: column;
+    gap: 20px;
+  }
+  .results-left, .results-right {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+  }
 }
 
 @media (max-width: 480px) {

@@ -40,6 +40,15 @@ export function App() {
   const [activeTab, setActiveTab] = useState<'leaderboard' | 'contribute'>('leaderboard');
   const [round5SplitData, setRound5SplitData] = useState<BinaryDistribution | null>(null);
 
+  const isMobileDevice = () => {
+    return (
+      /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      window.innerWidth < 768 ||
+      ('ontouchstart' in window) ||
+      navigator.maxTouchPoints > 0
+    );
+  };
+
   // Backend Caches
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [puzzle, setPuzzle] = useState<DailyPuzzle | null>(null);
@@ -301,8 +310,9 @@ export function App() {
       setScreen('round');
       startTimer();
     } else {
-      // Game ended. Go directly to reveal screen
-      setScreen('reveal');
+      // Game ended. Branch: mobile goes straight to results, desktop shows Phaser reveal.
+      const mobile = isMobileDevice();
+      setScreen(mobile ? 'loading' : 'reveal');
       setSavingFinalScore(true);
       
       try {
@@ -343,8 +353,13 @@ export function App() {
 
         setSavingFinalScore(false);
 
-        // Play reveal sequence directly (ScoreScene → BellCurveScene)
-        void playRevealSequence(finishResult.totalScore, lbData);
+        if (mobile) {
+          // Mobile: skip Phaser entirely, go straight to results
+          setScreen('results');
+        } else {
+          // Desktop: play the Phaser reveal sequence (ScoreScene → BellCurveScene)
+          void playRevealSequence(finishResult.totalScore, lbData);
+        }
       } catch (err) {
         console.error(err);
         showToast({ text: 'Failed to save score. Please try again.' });
@@ -355,6 +370,7 @@ export function App() {
 
   const playRevealSequence = (score: number, lb: LeaderboardResponse | null) => {
     setRevealContinueVisible(false);
+    // Only called on desktop — mobile branching is handled in advanceAfterFeedback
     const gameInstance = initPhaser();
 
     const startFlow = () => {
@@ -449,6 +465,27 @@ Play on Reddit!`;
     }
   };
 
+  const handleDevReset = async () => {
+    try {
+      const res = await fetch('/api/reset-today', { method: 'POST' });
+      if (res.ok) {
+        setHasPlayedToday(false);
+        setRoundScores([]);
+        setRoundStars([]);
+        setRoundAccuracies([]);
+        setRoundGuesses([]);
+        setTotalScore(0);
+        setScreen('start');
+        showToast({ text: 'Daily play state reset successfully!' });
+      } else {
+        showToast({ text: 'Failed to reset daily play state.' });
+      }
+    } catch (err) {
+      console.error(err);
+      showToast({ text: 'Error calling reset API.' });
+    }
+  };
+
   // --------------------------------------------------
   // Subcomponents / Screen Renderers
   // --------------------------------------------------
@@ -497,27 +534,29 @@ Play on Reddit!`;
           </div>
         </div>
         
-        <button 
-          onClick={() => {
-            setScreen('round');
-            setCurrentRound(1);
-            setGuess('');
-            setBinaryGuess(null);
-            setStars(3);
-            setGuessAttempt(1);
-            setGuessHint(null);
-            setClueRevealed(false);
-            setShowClueText(false);
-            setRoundScores([]);
-            setRoundStars([]);
-            setRoundAccuracies([]);
-            setRoundGuesses([]);
-            startTimer();
-          }} 
-          className="btn btn-primary btn-large"
-        >
-          Begin Calibration
-        </button>
+        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '20px' }}>
+          <button 
+            onClick={() => {
+              setScreen('round');
+              setCurrentRound(1);
+              setGuess('');
+              setBinaryGuess(null);
+              setStars(3);
+              setGuessAttempt(1);
+              setGuessHint(null);
+              setClueRevealed(false);
+              setShowClueText(false);
+              setRoundScores([]);
+              setRoundStars([]);
+              setRoundAccuracies([]);
+              setRoundGuesses([]);
+              startTimer();
+            }} 
+            className="btn btn-primary btn-large"
+          >
+            Begin Calibration
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -528,9 +567,14 @@ Play on Reddit!`;
         <span className="large-icon">✅</span>
         <h2>Already Calibrated Today</h2>
         <p>You have completed today's Credence. Check out your score summary and the global leaderboard below!</p>
-        <button onClick={() => setScreen('results')} className="btn btn-primary">
-          Go to Results
-        </button>
+        <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', marginTop: '10px' }}>
+          <button onClick={() => setScreen('results')} className="btn btn-primary">
+            Go to Results
+          </button>
+          <button onClick={handleDevReset} className="btn btn-secondary">
+            Dev Reset Today
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -601,7 +645,9 @@ Play on Reddit!`;
               className="btn btn-primary btn-large animate-pulse"
               style={{ marginTop: '20px', width: '100%' }}
             >
-              {roundFeedback.roundNum === 5 ? 'Show Reveal Sequence →' : 'Continue to Next Round →'}
+              {roundFeedback.roundNum === 5 
+                ? (isMobileDevice() ? 'View Results Summary →' : 'Show Reveal Sequence →') 
+                : 'Continue to Next Round →'}
             </button>
           </div>
         </div>
@@ -701,13 +747,26 @@ Play on Reddit!`;
               <ConfidenceStars stars={stars} onChange={setStars} />
             )}
 
-            <button type="submit" className="btn btn-action btn-large" disabled={submittingAnswer}>
-              {submittingAnswer 
-                ? 'Submitting...' 
-                : isEstimation 
-                  ? (guessAttempt === 1 ? 'Check Guess 1' : 'Confirm & Submit Final Guess')
-                  : 'Confirm & Submit Answer'}
-            </button>
+            <div style={{ display: 'flex', gap: '10px', marginTop: '20px' }}>
+              <button type="submit" className="btn btn-action btn-large" style={{ flex: 1 }} disabled={submittingAnswer}>
+                {submittingAnswer 
+                  ? 'Submitting...' 
+                  : isEstimation 
+                    ? (guessAttempt === 1 ? 'Check Guess 1' : 'Confirm & Submit Final Guess')
+                    : 'Confirm & Submit Answer'}
+              </button>
+              {timeLeft <= 25 && (
+                <button
+                  type="button"
+                  onClick={handleTimeout}
+                  className="btn btn-secondary"
+                  style={{ flex: '0 0 auto', padding: '0 20px', minWidth: '80px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                  disabled={submittingAnswer}
+                >
+                  Skip
+                </button>
+              )}
+            </div>
           </form>
         </div>
       </div>
@@ -821,9 +880,14 @@ Play on Reddit!`;
                 value={getShareText()}
                 readOnly
               />
-              <button onClick={handleCopyCard} className="btn btn-secondary">
-                {copyFeedback}
-              </button>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <button onClick={handleCopyCard} className="btn btn-secondary">
+                  {copyFeedback}
+                </button>
+                <button onClick={handleDevReset} className="btn btn-danger" style={{ backgroundColor: '#ff3366', borderColor: '#ff3366' }}>
+                  Dev Reset Today
+                </button>
+              </div>
             </div>
           </div>
 
