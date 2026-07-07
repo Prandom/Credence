@@ -465,26 +465,6 @@ Play on Reddit!`;
     }
   };
 
-  const handleDevReset = async () => {
-    try {
-      const res = await fetch('/api/reset-today', { method: 'POST' });
-      if (res.ok) {
-        setHasPlayedToday(false);
-        setRoundScores([]);
-        setRoundStars([]);
-        setRoundAccuracies([]);
-        setRoundGuesses([]);
-        setTotalScore(0);
-        setScreen('start');
-        showToast({ text: 'Daily play state reset successfully!' });
-      } else {
-        showToast({ text: 'Failed to reset daily play state.' });
-      }
-    } catch (err) {
-      console.error(err);
-      showToast({ text: 'Error calling reset API.' });
-    }
-  };
 
   // --------------------------------------------------
   // Subcomponents / Screen Renderers
@@ -567,14 +547,9 @@ Play on Reddit!`;
         <span className="large-icon">✅</span>
         <h2>Already Calibrated Today</h2>
         <p>You have completed today's Credence. Check out your score summary and the global leaderboard below!</p>
-        <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', marginTop: '10px' }}>
-          <button onClick={() => setScreen('results')} className="btn btn-primary">
-            Go to Results
-          </button>
-          <button onClick={handleDevReset} className="btn btn-secondary">
-            Dev Reset Today
-          </button>
-        </div>
+        <button onClick={() => setScreen('results')} className="btn btn-primary">
+          Go to Results
+        </button>
       </div>
     </div>
   );
@@ -880,14 +855,9 @@ Play on Reddit!`;
                 value={getShareText()}
                 readOnly
               />
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                <button onClick={handleCopyCard} className="btn btn-secondary">
-                  {copyFeedback}
-                </button>
-                <button onClick={handleDevReset} className="btn btn-danger" style={{ backgroundColor: '#ff3366', borderColor: '#ff3366' }}>
-                  Dev Reset Today
-                </button>
-              </div>
+              <button onClick={handleCopyCard} className="btn btn-secondary">
+                {copyFeedback}
+              </button>
             </div>
           </div>
 
